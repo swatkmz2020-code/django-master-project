@@ -1,4 +1,4 @@
-{% extends "eshop/base.html" %}
+{% extends "users/layouts/profile_base.html" %}
 {% load static %} 
 
 {% block page_title %}
@@ -7,6 +7,7 @@
 
 {% block styles %}
     <!-- ДОБАВИЛИ СТИЛИ СЕТКИ КАТАЛОГА -->
+    {{ block.super }}
     <link rel="stylesheet" href="{% static 'eshop/css/pages/product_list.css' %}">
     <link rel="stylesheet" href="{% static 'eshop/css/includes/product_container.css' %}">
 {% endblock styles %}
@@ -15,7 +16,7 @@
     <script src="{% static "eshop/js/favorites.js" %}" type="module" defer></script>
 {% endblock scripts %}
 
-{% block page_content %}
+{% block profile_page_content %}
     <h1 class="text-center">Избранные товары</h1>
 
     <div class="container" data-page-type="favorite-products">
@@ -33,5 +34,5 @@
     </div>
 
 
-{% endblock page_content %}
+{% endblock profile_page_content %}
 

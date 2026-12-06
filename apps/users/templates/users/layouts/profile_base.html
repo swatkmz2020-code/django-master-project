@@ -1,0 +1,69 @@
+{% extends "eshop/base.html" %}
+{% load static %}
+{% load bootstrap_icons %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{% static "users/css/layouts/profile_base.css" %}">
+{% endblock styles %}
+
+{% block page_content %}
+    <div class="profile-container">
+        <!-- Боковое меню -->
+        <aside class="profile-sidebar">
+        <div class="user-info">
+            <div class="avatar">
+            {% if user.avatar %}
+                <img src="{{ user.avatar.url }}" alt="{{ user.username }}">
+            {% else %}
+                <div class="avatar-placeholder">
+                {{ user.username|first|upper }}
+                </div>
+            {% endif %}
+            </div>
+            <h3>{{ user.username }}</h3>
+            <p class="user-email">{{ user.email }}</p>
+        </div>
+
+        <nav class="profile-nav">
+            <ul>
+            <li>
+                <a
+                href="{% url 'users:profile' username=user %}"
+                class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}"
+                >
+                {% bs_icon 'person' extra_classes='me-2' %}Профиль
+                </a>
+            </li>
+            {% if user == request.user %}
+                <li>
+                <a
+                    href="{% url 'users:favorite_products' %}"
+                    class="{% if request.resolver_match.url_name == 'favorite_products' %}active{% endif %}"
+                >
+                    {% bs_icon 'bookmark' extra_classes='me-2' %}Избранное
+                </a>
+                </li>
+                <li>
+                <a href="#" class="coming-soon">
+                    {% bs_icon 'gear' extra_classes='me-2' %}Настройки
+                </a>
+                </li>
+                <li>
+                <form method="POST" action="{% url 'users:logout' %}" class="nav-link-form">
+                    {% csrf_token %}
+                    <button type="submit" class="nav-link-button">
+                    {% bs_icon 'box-arrow-right' extra_classes='me-2' %}Выйти
+                    </button>
+                </form>
+                </li>
+            {% endif %}
+            </ul>
+        </nav>
+        </aside>
+
+        <!-- Основной контент -->
+        <main class="profile-content">
+        {% block profile_page_content %}{% endblock profile_page_content %}
+        </main>
+    </div>
+{% endblock page_content %}

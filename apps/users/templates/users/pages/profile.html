@@ -1,4 +1,4 @@
-{% extends "eshop/base.html" %}
+{% extends "users/layouts/profile_base.html" %}
 {% load static %}
 
 {% block page_title %}
@@ -6,6 +6,7 @@
 {% endblock page_title %}
 
 {% block styles %}
+    {{ block.super }}
     <link rel="stylesheet" href="{% static 'users/css/pages/profile.css' %}">
     <link rel="stylesheet" href="{% static 'eshop/css/pages/product_list.css' %}"> 
     <link rel="stylesheet" href="{% static 'eshop/css/includes/product_container.css' %}">
@@ -17,19 +18,14 @@
 {% endblock scripts %}
 
 
-{% block page_content %}
+{% block profile_page_content %}
     <h1>Профиль пользователя: {{ user.username }}</h1>
     <p>Имя: {{ user.first_name|default:"Михаил" }}</p>
     <p>Фамилия: {{ user.last_name|default:"Святский" }}</p>
     <p>Email: {{ user.email|default:"swatkmz2020@gmail.com" }}</p>
-    <div class="text-center">
-        <a href="{% url 'users:favorite_products' %}" class="btn btn-outline-primary mb-2">
-            Посмотреть избранные товары
-        </a>
-    </div>
-        <h2>Товары пользователя:</h2>
+    <h2>Товары пользователя:</h2>
     
-        <div class="products-grid">
+    <div class="products-grid">
         {% for product in products %}
             {% if user == request.user or product.status != 'draft' %}
                 {% include "eshop/includes/product_container.html" %}
@@ -51,4 +47,4 @@
     });
 </script>
 
-{% endblock page_content  %}
+{% endblock profile_page_content %}
