@@ -148,11 +148,11 @@ MAILERS = {
 }
 
 
-
+AUTH_USER_MODEL = 'users.CustomUser'
 
 LOGIN_URL = 'users:login'
 DEFAULT_LOGIN_REDIRECT_URL = 'users:profile'
 
-UTHENTICATION_BACKENDS = [
+AUTHENTICATION_BACKENDS = [
     'users.auth_backend.EmailOrUsernameBackend'
 ]

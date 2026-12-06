@@ -1,13 +1,12 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.views import LoginView as AuthLoginView, LogoutView as AuthLogoutView
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DetailView, ListView
 from django.views.generic.list import MultipleObjectMixin
 
-from users.forms import CustomAuthenticationForm
+from users.forms import CustomAuthenticationForm, RegisterForm
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 
@@ -17,7 +16,7 @@ User = get_user_model()
 
 class RegisterView(CreateView):
     template_name = 'users/pages/register.html'
-    form_class = UserCreationForm
+    form_class = RegisterForm
     success_url = reverse_lazy('users:login')
 
 
