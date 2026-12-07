@@ -2,6 +2,12 @@
 {% load static %}
 {% load bootstrap_icons %}
 
+
+{% block page_title %}
+    {{ block.super }} | Профиль
+{% endblock page_title %}
+
+
 {% block styles %}
     <link rel="stylesheet" href="{% static "users/css/layouts/profile_base.css" %}">
 {% endblock styles %}

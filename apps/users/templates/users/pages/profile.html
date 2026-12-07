@@ -2,7 +2,7 @@
 {% load static %}
 
 {% block page_title %}
-    Gastronom | Профиль {{ user.username }}
+    {{ block.super }} | Профиль
 {% endblock page_title %}
 
 {% block styles %}
@@ -19,11 +19,11 @@
 
 
 {% block profile_page_content %}
-    <h1>Профиль пользователя: {{ user.username }}</h1>
-    <p>Имя: {{ user.first_name|default:"Михаил" }}</p>
-    <p>Фамилия: {{ user.last_name|default:"Святский" }}</p>
-    <p>Email: {{ user.email|default:"swatkmz2020@gmail.com" }}</p>
-    <h2>Товары пользователя:</h2>
+    {% if user == request.user %}
+        <h1 class="text-center">Мой профиль</h1>
+    {% else %}
+        <h1 class="text-center">Профиль пользователя {{ user }}</h1>
+    {% endif %}
     
     <div class="products-grid">
         {% for product in products %}
