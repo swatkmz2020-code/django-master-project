@@ -50,7 +50,10 @@
                 </a>
                 </li>
                 <li>
-                <a href="#" class="coming-soon">
+                <a
+                    href="{% url 'users:settings' %}"
+                    class="{% if request.resolver_match.url_name == 'settings' %}active{% endif %}"
+                >
                     {% bs_icon 'gear' extra_classes='me-2' %}Настройки
                 </a>
                 </li>

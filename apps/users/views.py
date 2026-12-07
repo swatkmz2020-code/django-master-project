@@ -1,9 +1,9 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
-from django.contrib.auth.views import LoginView as AuthLoginView, LogoutView as AuthLogoutView
+from django.contrib.auth.views import LoginView as AuthLoginView, LogoutView as AuthLogoutView, PasswordChangeView
 from django.urls import reverse_lazy
-from django.views.generic import CreateView, DetailView, ListView
+from django.views.generic import CreateView, DetailView, ListView, TemplateView
 from django.views.generic.list import MultipleObjectMixin
 
 from users.forms import CustomAuthenticationForm, RegisterForm
@@ -72,6 +72,22 @@ class ProfileView(DetailView, MultipleObjectMixin):
         return context
 
 
+class CustomPasswordChangeView(PasswordChangeView):
+    template_name = 'users/pages/password_change.html'
+    success_url = reverse_lazy('users:password_change_done')
+
+    def form_valid(self, form):
+        messages.success(self.request, 'Пароль успешно изменен!')
+        return super().form_valid(form)
+
+
+class PasswordChangeDoneView(TemplateView):
+    template_name = 'users/pages/password_change_done.html'
+
+
+class SettingsView(TemplateView):
+    """Страница настроек профиля"""
+    template_name = 'users/pages/settings.html'
 
 
 
