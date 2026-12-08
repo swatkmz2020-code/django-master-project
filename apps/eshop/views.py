@@ -2,7 +2,8 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import F, Q
-from django.http import JsonResponse
+from django.db.models import Count, Exists, OuterRef, Value, BooleanField
+from django.http import JsonResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse_lazy
@@ -20,9 +21,57 @@ from eshop.forms import ProductForm
 from eshop.models import Cart, CartItem, Category, Comment, Product, Tag
 
 
-
 class HomePageView(TemplateView):
     template_name = 'eshop/pages/index.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        batch_size = ProductListView.products_per_batch
+
+        products_queryset = get_product_cards_queryset(
+            self.request.user
+        )
+
+        # Загружаем на один товар больше, чтобы узнать,
+        # есть ли следующая партия.
+        products = list(products_queryset[:batch_size + 1])
+
+        context['has_more_products'] = len(products) > batch_size
+        context['products'] = products[:batch_size]
+        context['products_per_batch'] = batch_size
+
+        return context
+
+
+
+def get_product_cards_queryset(user):
+    """Единый queryset карточек товаров для каталога и AJAX-подгрузки."""
+    queryset = Product.objects.filter(
+        status="published"
+    ).annotate(
+        comments_count=Count("comments", distinct=True),
+        favorites_count=Count("favorited_by_users", distinct=True),
+    )
+
+    if user.is_authenticated:
+        user_favorites = Product.objects.filter(
+            pk=OuterRef("pk"),
+            favorited_by_users=user,
+        )
+
+        queryset = queryset.annotate(
+            is_favorited=Exists(user_favorites)
+        )
+    else:
+        queryset = queryset.annotate(
+            is_favorited=Value(
+                False,
+                output_field=BooleanField()
+            )
+        )
+
+    return queryset
 
 
 class ProductListView(ListView):
@@ -31,38 +80,60 @@ class ProductListView(ListView):
     products_per_batch = 24
 
     def get_queryset(self):
-        self.products_queryset = Product.objects.filter(status="published")
-        return self.products_queryset[:ProductListView.products_per_batch]
+        self.products_queryset = get_product_cards_queryset(
+            self.request.user
+        )
+        return self.products_queryset[:self.products_per_batch]
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
-        context["has_more_products"] = self.products_queryset.count() > ProductListView.products_per_batch
-        context["products_per_batch"] = ProductListView.products_per_batch
+        batch_size = self.products_per_batch
+
+        context["has_more_products"] = (
+            self.products_queryset[
+                batch_size:batch_size + 1
+            ].exists()
+        )
+
+        context["products_per_batch"] = batch_size
 
         return context
 
 
 def load_more_products_view(request):
-    # import time
-    # time.sleep(1)
+    try:
+        offset = max(int(request.GET.get("offset", 0)), 0)
+    except (ValueError, TypeError):
+        return JsonResponse(
+            {"error": "Некорректный offset"},
+            status=400
+        )
 
-    offset = int(request.GET.get("offset"))
-    products_queryset = Product.objects.filter(status="published")
-    products = products_queryset[offset:offset + ProductListView.products_per_batch]
+    batch_size = ProductListView.products_per_batch
+
+    products_queryset = get_product_cards_queryset(request.user)
+
+    products = products_queryset[offset:offset + batch_size]
 
     products_html = ''.join(
-        [
-            render_to_string("eshop/includes/product_container.html", {"product": product}, request)
-            for product in products
-        ]
+        render_to_string(
+            "eshop/includes/product_container.html",
+            {"product": product},
+            request
+        )
+        for product in products
     )
-    has_more_products = offset + ProductListView.products_per_batch < products_queryset.count()
+
+    has_more_products = products_queryset[
+        offset + batch_size:offset + batch_size + 1
+    ].exists()
 
     return JsonResponse({
         'html': products_html,
         'has_more': has_more_products
     })
+
 
 class CategoryProductsView(ListView):
     context_object_name = 'products'
@@ -174,6 +245,12 @@ class ProductDetailView(DetailView):
 
 
 class ProductAddView(LoginRequiredMixin, CreateView):
+
+    def dispatch(self, request, *args, **kwargs):
+        return HttpResponseForbidden(
+            "Добавление товаров доступно только через админку."
+        )
+    
     form_class = ProductForm
     extra_context = {
         "title": "Добавить товар",
@@ -204,12 +281,9 @@ class ProductEditView(LoginRequiredMixin, UpdateView):
     template_name = 'eshop/pages/product_form.html'
 
     def dispatch(self, request, *args, **kwargs):
-        self.object = self.get_object()  # type: ignore
-        
-        if request.user != self.object.author:  # type: ignore
-            return render(request, 'eshop/pages/not_allowed.html')
-            
-        return super().dispatch(request, *args, **kwargs)
+        return HttpResponseForbidden(
+            "Редактирование товаров доступно только через админку."
+        )
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -249,10 +323,9 @@ class ProductRemoveView(LoginRequiredMixin, DeleteView):
     success_url = reverse_lazy('eshop:product_list')
 
     def dispatch(self, request, *args, **kwargs):
-        self.object = self.get_object()  # type: ignore
-        if request.user != self.object.author:  # type: ignore
-            return render(request, 'eshop/pages/not_allowed.html')
-        return super().dispatch(request, *args, **kwargs)
+        return HttpResponseForbidden(
+            "Удаление товаров доступно только через админку."
+        )
 
 
 @require_POST

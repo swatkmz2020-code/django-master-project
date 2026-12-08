@@ -1,29 +1,25 @@
 {% load bootstrap_icons %}
 
 <div class="product-container">
-    <!-- Блок картинки (как на Ozon) -->
+    <!-- Блок картинки -->
     <div class="product-image-wrapper">
         {% if product.image %}
-            <img src="{{ product.image.url }}" alt="{{ product.title }}" class="product-card-img">
+            <img
+                src="{{ product.image.url }}"
+                alt="{{ product.title }}"
+                class="product-card-img"
+                loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+                decoding="async"
+                {% if forloop.first %}fetchpriority="high"{% endif %}
+            >
         {% else %}
-            <!-- Заглушка, если у товара нет фото -->
             <div class="product-img-placeholder">
                 {% bs_icon 'image' extra_classes='placeholder-icon' %}
             </div>
         {% endif %}
-
-        <!-- Бейджи поверх картинки -->
-        <div class="product-badges">
-            {% if request.user == product.author and request.resolver_match.url_name != 'profile' %}
-                <span class="badge bg-primary bg-opacity-75 text-white">Мой товар</span>
-            {% endif %}
-            {% if request.user in product.viewed_by_users.all %}
-                <span class="badge bg-secondary bg-opacity-75 text-white">Просмотрено</span>
-            {% endif %}
-        </div>
     </div>
 
-    <!-- Текстовый блок ПОД картинкой -->
+    <!-- Текстовый блок -->
     <div class="product-content-bottom">
         <h2 class="product-title-block">
             <a href="{{ product.get_absolute_url }}" class="product-link">
@@ -36,26 +32,26 @@
         </p>
     </div>
 
-    <!-- Подвал карточки с ценой и избранным -->
+    <!-- Цена, комментарии и избранное -->
     <div class="product-footer">
         <div class="product-footer-top">
             <p class="product-price">
                 {{ product.price }} ₽
             </p>
-            
-            <!-- Блок интерактивных иконок (избранное и отзывы) -->
-            <div class="product-actions d-flex align-items-center gap-3">
-                <!-- Измените блок количества отзывов в шаблоне -->
 
-                <a href="{{ product.get_absolute_url }}#comments" class="comments-count-block favorite-icon d-flex align-items-center gap-1 text-decoration-none" style="color: inherit;">
+            <div class="product-actions d-flex align-items-center gap-3">
+
+                <!-- Комментарии -->
+                <a href="{{ product.get_absolute_url }}#comments"
+                    class="comments-count-block favorite-icon d-flex align-items-center gap-1 text-decoration-none"
+                    style="color: inherit;">
                     {% bs_icon 'chat' extra_classes='comment-icon' %}
-                    <span class="comments-count">{{ product.comments.count }}</span>
+                    <span class="comments-count">
+                        {{ product.comments_count|default:0 }}
+                    </span>
                 </a>
 
-
-
-
-                <!-- Блок избранного -->
+                <!-- Избранное -->
                 <div class="favorite-block">
                     <button
                         class="btn btn-link p-0 {% if request.user == product.author %}disabled{% endif %} favorite-btn"
@@ -63,7 +59,7 @@
                         data-is-authenticated="{% if request.user.is_authenticated %}true{% else %}false{% endif %}"
                         data-login-url="{% url 'users:login' %}"
                     >
-                        {% if request.user in product.favorited_by_users.all %}
+                        {% if product.is_favorited %}
                             {% bs_icon 'star' extra_classes='favorite-icon icon-empty d-none' %}
                             {% bs_icon 'star-fill' extra_classes='favorite-icon icon-filled' %}
                         {% else %}
@@ -71,25 +67,26 @@
                             {% bs_icon 'star-fill' extra_classes='favorite-icon icon-filled d-none' %}
                         {% endif %}
                     </button>
-                    <span class="favorites-count">{{ product.favorited_by_users.count }}</span>
+
+                    <span class="favorites-count">
+                        {{ product.favorites_count|default:0 }}
+                    </span>
                 </div>
             </div>
         </div>
-        <!-- Отдельный блок для кнопки в самом низу карточки -->
+
+        <!-- Корзина -->
         {% if user.is_authenticated %}
             <div class="mt-2">
                 <button type="button"
                         class="btn btn-sm btn-primary w-100 add-to-cart-btn"
                         data-url="{% url 'eshop:add_to_cart' product.id %}">
-                    {% bs_icon 'cart-plus' extra_classes='me-1' %} В корзину
+                    {% bs_icon 'cart-plus' extra_classes='me-1' %}
+                    В корзину
                 </button>
             </div>
         {% endif %}
 
-        <small class="product-date">
-            {{ product.created_at|date:"d.m.Y" }}
-        </small>
     </div>
 </div>
-
 

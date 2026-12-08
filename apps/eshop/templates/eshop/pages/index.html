@@ -1,9 +1,53 @@
 {% extends "eshop/base.html" %}
+{% load static %}
 
 {% block page_title %}
-    Gastronom
+    Gastronom | Главная
 {% endblock page_title %}
 
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'eshop/css/pages/product_list.css' %}">
+    <link rel="stylesheet" href="{% static 'eshop/css/includes/product_container.css' %}">
+{% endblock styles %}
+
+{% block scripts %}
+    <script src="{% static 'eshop/js/favorites.js' %}" type="module" defer></script>
+{% endblock scripts %}
+
 {% block page_content %}
-    <h1>Интернет-магазин Gastronom</h1>
+
+<div class="container-fluid py-3">
+
+    {% if products %}
+
+        <div class="products-grid"
+                id="productsContainer"
+                data-initial-offset="{{ products|length }}"
+                data-has-more="{% if has_more_products %}true{% else %}false{% endif %}"
+                data-batch-size="{{ products_per_batch }}"
+                data-load-more-url="{% url 'eshop:load_more_products' %}"
+                data-trigger-type="scroll">
+
+            {% for product in products %}
+                {% include "eshop/includes/product_container.html" %}
+            {% endfor %}
+
+        </div>
+
+        {% if has_more_products %}
+            <div id="loadingSpinner" class="text-center d-none">
+                <div class="spinner-border" role="status">
+                    <span class="visually-hidden">Загрузка...</span>
+                </div>
+            </div>
+        {% endif %}
+
+    {% else %}
+
+        <p>Товаров пока нет.</p>
+
+    {% endif %}
+
+</div>
+
 {% endblock page_content %}
