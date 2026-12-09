@@ -45,13 +45,34 @@ class HomePageView(TemplateView):
 
 
 
+from django.db.models import BooleanField, Exists, OuterRef, Subquery, IntegerField, Value
+from django.db.models.functions import Coalesce
+
 def get_product_cards_queryset(user):
-    """Единый queryset карточек товаров для каталога и AJAX-подгрузки."""
-    queryset = Product.objects.filter(
-        status="published"
-    ).annotate(
-        comments_count=Count("comments", distinct=True),
-        favorites_count=Count("favorited_by_users", distinct=True),
+    # Считаем комментарии и избранное отдельными подзапросами без декартова произведения
+    comments_subquery = (
+        Comment.objects.filter(product=OuterRef("pk"))
+        .values("product")
+        .annotate(cnt=Count("id"))
+        .values("cnt")
+    )
+
+    favorites_subquery = (
+        Product.favorited_by_users.through.objects.filter(product_id=OuterRef("pk"))
+        .values("product_id")
+        .annotate(cnt=Count("id"))
+        .values("cnt")
+    )
+
+    queryset = (
+        Product.objects.filter(status="published")
+        .select_related("category", "author")  # Убирает N+1 для категории и автора
+        .prefetch_related("tags")              # Убирает N+1 для тегов
+        .defer("text")                         # Не тянем длинное описание товара
+        .annotate(
+            comments_count=Coalesce(Subquery(comments_subquery, output_field=IntegerField()), 0),
+            favorites_count=Coalesce(Subquery(favorites_subquery, output_field=IntegerField()), 0),
+        )
     )
 
     if user.is_authenticated:
@@ -59,19 +80,14 @@ def get_product_cards_queryset(user):
             pk=OuterRef("pk"),
             favorited_by_users=user,
         )
-
-        queryset = queryset.annotate(
-            is_favorited=Exists(user_favorites)
-        )
+        queryset = queryset.annotate(is_favorited=Exists(user_favorites))
     else:
         queryset = queryset.annotate(
-            is_favorited=Value(
-                False,
-                output_field=BooleanField()
-            )
+            is_favorited=Value(False, output_field=BooleanField())
         )
 
     return queryset
+
 
 
 class ProductListView(ListView):
