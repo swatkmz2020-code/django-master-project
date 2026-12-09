@@ -1,0 +1,78 @@
+
+/* Приветственный баннер */
+.home-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+    background: linear-gradient(120deg, #194d47, #28786a);
+    color: #ffffff;
+    border-radius: 12px;
+    padding: 35px 40px;
+}
+
+/* Текст баннера */
+.home-banner-content {
+    flex: 1;
+}
+
+.home-banner h1 {
+    font-size: 36px;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+.home-banner h2 {
+    font-size: 24px;
+    color: #ffeb3b;
+    margin-bottom: 15px;
+}
+
+.home-banner p {
+    font-size: 17px;
+    margin-bottom: 25px;
+}
+
+/* Изображение баннера */
+.home-banner-picture {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+}
+
+.home-banner-image {
+    width: 100%;
+    max-width: 650px;
+    height: auto;
+    object-fit: contain;
+}
+
+/* Заголовок каталога */
+.home-section-title {
+    color: #194d47;
+    font-weight: 700;
+    border-left: 5px solid #194d47;
+    padding-left: 12px;
+}
+
+/* Адаптация для мобильных устройств */
+@media (max-width: 768px) {
+    .home-banner {
+        flex-direction: column;
+        padding: 25px 20px;
+        text-align: center;
+        gap: 20px;
+    }
+
+    .home-banner h1 {
+        font-size: 26px;
+    }
+
+    .home-banner h2 {
+        font-size: 20px;
+    }
+
+    .home-banner-image {
+        max-width: 450px;
+    }
+}

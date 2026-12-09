@@ -6,8 +6,10 @@
 {% endblock page_title %}
 
 {% block styles %}
+    {{ block.super }}
     <link rel="stylesheet" href="{% static 'eshop/css/pages/product_list.css' %}">
     <link rel="stylesheet" href="{% static 'eshop/css/includes/product_container.css' %}">
+    <link rel="stylesheet" href="{% static 'eshop/css/pages/index.css' %}">
 {% endblock styles %}
 
 {% block scripts %}
@@ -17,6 +19,38 @@
 {% block page_content %}
 
 <div class="container-fluid py-3">
+    <!-- Приветственный баннер -->
+<section class="home-banner mb-4">
+    <div class="home-banner-content">
+        <h1>Добро пожаловать в Gastronom!</h1>
+
+        <h2>Свежие продукты каждый день</h2>
+
+        <p>
+            Широкий ассортимент продуктов питания
+            по доступным ценам.
+        </p>
+
+        <a href="{% url 'eshop:product_list' %}"
+            class="btn btn-primary btn-lg">
+            Перейти в каталог
+            <svg class="bi ms-2" aria-hidden="true">
+                <use href="{% static 'images/icons/icons.svg' %}#arrow-right"/>
+            </svg>
+        </a>
+    </div>
+
+    <!-- Изображение баннера -->
+    <div class="home-banner-picture">
+        <img src="{% static 'images/home-banner.png' %}"
+            alt="Свежие продукты Gastronom"
+            class="home-banner-image">
+    </div>
+</section>
+
+<h2 class="home-section-title mb-3">
+    Наши товары
+</h2>
 
     {% if products %}
 
