@@ -1,0 +1,54 @@
+{% extends 'eshop/base.html' %}
+{% load static %}
+
+{% block page_title %}
+    Gastronom | Товары из страны: {{ country }}
+{% endblock page_title %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'eshop/css/pages/product_list.css' %}">
+    <link rel="stylesheet" href="{% static 'eshop/css/includes/product_container.css' %}">
+    <link rel="stylesheet" href="{% static 'eshop/css/pages/index.css' %}">
+{% endblock styles %}
+
+{% block scripts %}
+    {{ block.super }}
+    <script src="{% static 'eshop/js/favorites.js' %}" type="module" defer></script>
+{% endblock scripts %}
+
+{% block page_content %}
+
+<div class="container-fluid py-3">
+
+    <a href="javascript:history.back()"
+        class="text-decoration-none">
+        <svg class="bi me-1" aria-hidden="true">
+            <use href="{% static 'images/icons/icons.svg' %}#arrow-left"/>
+        </svg>
+        Назад
+    </a>
+
+    <h1 class="home-section-title my-4">
+        {{ country }}
+    </h1>
+
+    {% if products %}
+
+        <div class="products-grid">
+
+            {% for product in products %}
+                {% include 'eshop/includes/product_container.html' %}
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <p>Товары из этой страны пока отсутствуют.</p>
+
+    {% endif %}
+
+</div>
+
+{% endblock page_content %}

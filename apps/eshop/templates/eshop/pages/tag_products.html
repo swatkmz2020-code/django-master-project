@@ -6,22 +6,51 @@
 {% endblock page_title %}
 
 {% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'eshop/css/pages/product_list.css' %}">
     <link rel="stylesheet" href="{% static 'eshop/css/includes/product_container.css' %}">
+    <link rel="stylesheet" href="{% static 'eshop/css/pages/index.css' %}">
 {% endblock styles %}
 
 {% block scripts %}
-    <script src="{% static "eshop/js/favorites.js" %}" type="module" defer></script>
+    {{ block.super }}
+    <script src="{% static 'eshop/js/favorites.js' %}" type="module" defer></script>
 {% endblock scripts %}
 
 {% block page_content %}
-    <a href="javascript:history.back()">&larr; Назад</a>
-    <h1>Товары с тегом: {{ tag }}</h1>
 
-    {% if products %}
-        {% for product in products %}
-            {% include 'eshop/includes/product_container.html' %}
-        {% endfor %}
-    {% else %}
-        <p>С этим тегом пока нет товаров.</p>
-    {% endif %}
+    <div class="container-fluid py-3">
+
+        <a href="javascript:history.back()"
+            class="text-decoration-none">
+            <svg class="bi me-1" aria-hidden="true">
+                <use href="{% static 'images/icons/icons.svg' %}#arrow-left"/>
+            </svg>
+            Назад
+        </a>
+
+        <h1 class="home-section-title my-4">
+            {{ tag.name }}
+        </h1>
+
+        {% if products %}
+
+            <div class="products-grid">
+
+                {% for product in products %}
+                    {% include 'eshop/includes/product_container.html' %}
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <p class="text-muted">
+                С этим тегом пока нет товаров.
+            </p>
+
+        {% endif %}
+
+    </div>
+
 {% endblock page_content %}

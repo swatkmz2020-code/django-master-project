@@ -179,6 +179,23 @@ class TagProductsView(ListView):
         return context
 
 
+class CountryProductsView(ListView):
+    context_object_name = 'products'
+    template_name = 'eshop/pages/country_products.html'
+
+    def get_queryset(self):
+        self.country = self.kwargs['country']
+        return Product.objects.filter(
+            country__iexact=self.country,
+            status='published'
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['country'] = self.country
+        return context
+
+
 class ProductsSearchView(ListView):
     template_name = "eshop/pages/products_search.html"
     context_object_name = 'products'
