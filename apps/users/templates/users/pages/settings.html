@@ -1,6 +1,5 @@
 {% extends 'users/layouts/profile_base.html' %}
 {% load static %}
-{% load bootstrap_icons %}
 
 {% block page_title %}
     {{ block.super }} | Настройки
@@ -17,7 +16,10 @@
             <div class="card mb-4">
                 <div class="card-header">
                     <h2 class="card-title text-center mb-0">
-                        {% bs_icon 'gear' extra_classes='me-2' %}Настройки аккаунта
+                        <svg class="bi me-2" aria-hidden="true">
+                            <use href="{% static 'images/icons/icons.svg' %}#gear"/>
+                        </svg>
+                        Настройки аккаунта
                     </h2>
                 </div>
                 <div class="card-body">
@@ -31,21 +33,33 @@
 
     <!-- Карточки настроек -->
     <div class="row">
+
         <!-- Смена пароля -->
         <div class="col-md-6 mb-4">
             <div class="card h-100">
                 <div class="card-body">
                     <div class="d-flex align-items-center mb-3">
                         <div class="icon-wrapper bg-primary text-white rounded-circle me-3">
-                            {% bs_icon 'shield-lock' %}
+                            <svg class="bi" aria-hidden="true">
+                                <use href="{% static 'images/icons/icons.svg' %}#shield-lock"/>
+                            </svg>
                         </div>
-                        <h5 class="card-title mb-0">Смена пароля</h5>
+                        <h5 class="card-title mb-0">
+                            Смена пароля
+                        </h5>
                     </div>
+
                     <p class="card-text text-muted mb-3">
-                        Измените свой текущий пароль на новый (потребуется ввести текущий пароль)
+                        Измените свой текущий пароль на новый
+                        (потребуется ввести текущий пароль)
                     </p>
-                    <a href="{% url 'users:password_change' %}" class="btn btn-outline-primary">
-                        {% bs_icon 'arrow-right' extra_classes='me-2' %}Сменить пароль
+
+                    <a href="{% url 'users:password_change' %}"
+                        class="btn btn-outline-primary">
+                        <svg class="bi me-2" aria-hidden="true">
+                            <use href="{% static 'images/icons/icons.svg' %}#arrow-right"/>
+                        </svg>
+                        Сменить пароль
                     </a>
                 </div>
             </div>
@@ -57,18 +71,29 @@
                 <div class="card-body">
                     <div class="d-flex align-items-center mb-3">
                         <div class="icon-wrapper bg-warning text-white rounded-circle me-3">
-                            {% bs_icon 'arrow-clockwise' %}
+                            <svg class="bi" aria-hidden="true">
+                                <use href="{% static 'images/icons/icons.svg' %}#arrow-clockwise"/>
+                            </svg>
                         </div>
-                        <h5 class="card-title mb-0">Сброс пароля</h5>
+                        <h5 class="card-title mb-0">
+                            Сброс пароля
+                        </h5>
                     </div>
+
                     <p class="card-text text-muted mb-3">
-                        Сбросьте текущий пароль если забыли его и установите новый (через Email)
+                        Сбросьте текущий пароль если забыли его
+                        и установите новый (через Email)
                     </p>
+
                     <a href="#" class="btn btn-outline-warning">
-                        {% bs_icon 'envelope' extra_classes='me-2' %}Сбросить пароль
+                        <svg class="bi me-2" aria-hidden="true">
+                            <use href="{% static 'images/icons/icons.svg' %}#envelope"/>
+                        </svg>
+                        Сбросить пароль
                     </a>
                 </div>
             </div>
         </div>
+
     </div>
 {% endblock profile_page_content %}

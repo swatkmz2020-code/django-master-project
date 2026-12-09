@@ -1,6 +1,5 @@
 {% load static %}
 {% load django_bootstrap5 %}
-{% load bootstrap_icons %}
 
 <!DOCTYPE html>
 <html lang="ru">
@@ -13,7 +12,6 @@
     <link rel="stylesheet" href="{% static 'eshop/css/pages/base.css' %}">
     <link rel="stylesheet" href="{% static 'eshop/css/pages/scroll-to-top.css' %}">
     {% block styles %}{% endblock styles %}
-    {% bootstrap_javascript %}
     <script src="{% static 'js/base.js' %}" type="module" defer></script>
     {% block scripts %}{% endblock scripts %}
 </head>
@@ -31,14 +29,18 @@
                     <ul class="navbar-nav me-3">
                         <li class="nav-item">
                             <a class="nav-link" href="{% url 'eshop:home_page' %}">
-                                {% bs_icon 'house' extra_classes='me-1' %}
+                                <svg class="bi me-1">
+                                    <use href="{% static 'images/icons/icons.svg' %}#house"/>
+                                </svg>
                                 Главная
                             </a>
                         </li>
 
                         <li class="nav-item">
                             <a class="nav-link" href="{% url 'eshop:product_list' %}">
-                                {% bs_icon 'grid' extra_classes='me-1' %}
+                                <svg class="bi me-1">
+                                    <use href="{% static 'images/icons/icons.svg' %}#grid"/>
+                                </svg>
                                 Каталог
                             </a>
                         </li>
@@ -59,7 +61,9 @@
 
                         <button class="btn btn-primary rounded-end-pill px-3"
                                 type="submit">
-                            {% bs_icon 'search' %}
+                            <svg class="bi">
+                                <use href="{% static 'images/icons/icons.svg' %}#search"/>
+                            </svg>
                         </button>
                     </form>
 
@@ -70,7 +74,9 @@
                             <li class="nav-item">
                                 <a class="nav-link"
                                 href="{% url 'users:profile' username=request.user.username %}">
-                                    {% bs_icon 'person' %}
+                                    <svg class="bi">
+                                        <use href="{% static 'images/icons/icons.svg' %}#person"/>
+                                    </svg>
                                     {{ request.user.username }}
                                 </a>
                             </li>
@@ -79,7 +85,9 @@
                                 <form method="POST" action="{% url 'users:logout' %}">
                                     {% csrf_token %}
                                     <button type="submit" class="nav-link btn btn-link">
-                                        {% bs_icon 'box-arrow-left' %}
+                                        <svg class="bi">
+                                            <use href="{% static 'images/icons/icons.svg' %}#box-arrow-left"/>
+                                        </svg>
                                         Выйти
                                     </button>
                                 </form>
@@ -87,7 +95,9 @@
 
                             <li class="nav-item">
                                 <a class="nav-link" href="{% url 'eshop:cart_detail' %}">
-                                    {% bs_icon 'cart' %}
+                                    <svg class="bi">
+                                        <use href="{% static 'images/icons/icons.svg' %}#cart"/>
+                                    </svg>
                                     Корзина
                                     <span id="cartCounter"
                                         class="badge bg-primary rounded-pill">
@@ -100,13 +110,19 @@
 
                             <li class="nav-item">
                                 <a class="nav-link" href="{% url 'users:login' %}">
-                                    {% bs_icon 'door-open' %} Войти
+                                    <svg class="bi">
+                                        <use href="{% static 'images/icons/icons.svg' %}#door-open"/>
+                                    </svg>
+                                    Войти
                                 </a>
                             </li>
 
                             <li class="nav-item">
                                 <a class="nav-link" href="{% url 'users:register' %}">
-                                    {% bs_icon 'person-plus' %} Регистрация
+                                    <svg class="bi">
+                                        <use href="{% static 'images/icons/icons.svg' %}#person-plus"/>
+                                    </svg>
+                                    Регистрация
                                 </a>
                             </li>
 
@@ -122,32 +138,29 @@
         class="flex-grow-1">{% block page_content %}{% endblock page_content %}
     </main>
 
-    <footer class="bg-dark text-white rounded-top border-top border-primary py-3">
-        <div class="container-fluid">
-            <div class="text-center">
-                &copy; Все права защищены 2026
+        <footer class="bg-dark text-white rounded-top border-top border-primary py-3">
+            <div class="container-fluid">
+                <div class="text-center">
+                    &copy; {% now "Y" %} Gastronom
+                </div>
             </div>
-        </div>
-    </footer>
+        </footer>
+        <!-- Кнопка возврата наверх -->
+        <button type="button"
+                id="scrollToTopBtn"
+                class="scroll-to-top disabled"
+                aria-label="Вернуться наверх"
+                title="Вернуться наверх">
+            <svg class="bi fs-4">
+                <use href="{% static 'images/icons/icons.svg' %}#arrow-up"/>
+            </svg>
+        </button>
 
-    <button id="scrollToTopBtn" class="scroll-to-top disabled">
-        {% bs_icon 'arrow-up' size="25px" %} {% comment %} Можно так: size="25" {% endcomment %}
-    </button>
-
-
-    {% if messages %}
-        <div class="position-fixed bottom-0 end-0 p-3">
-        {% for message in messages %}
-            <div class="alert alert-{{ message.tags }} alert-dismissible fade show m-0 auto-dismiss" role="alert">
-            {{ message }}
-            <button class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        {% endfor %}
-        </div>
-    {% endif %}
     {% bootstrap_javascript %}
-    <script type="module" src="{% static 'eshop/js/cart.js' %}"></script>
+
+    <script src="{% static 'js/scroll-to-top.js' %}" defer></script>
 </body>
 </html>
+
 
 

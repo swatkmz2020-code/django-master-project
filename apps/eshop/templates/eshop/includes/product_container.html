@@ -1,5 +1,4 @@
-{% load bootstrap_icons %}
-
+{% load static %}
 <div class="product-container">
     <!-- Блок картинки -->
     <div class="product-image-wrapper">
@@ -14,7 +13,8 @@
             >
         {% else %}
             <div class="product-img-placeholder">
-                {% bs_icon 'image' extra_classes='placeholder-icon' %}
+                <img src="{% static 'images/icons/image.svg' %}"
+                class="placeholder-icon" alt="Нет изображения">
             </div>
         {% endif %}
     </div>
@@ -45,7 +45,9 @@
                 <a href="{{ product.get_absolute_url }}#comments"
                     class="comments-count-block favorite-icon d-flex align-items-center gap-1 text-decoration-none"
                     style="color: inherit;">
-                    {% bs_icon 'chat' extra_classes='comment-icon' %}
+                    <svg class="bi comment-icon">
+                        <use href="{% static 'images/icons/icons.svg' %}#chat"/>
+                    </svg>
                     <span class="comments-count">
                         {{ product.comments_count|default:0 }}
                     </span>
@@ -54,18 +56,18 @@
                 <!-- Избранное -->
                 <div class="favorite-block">
                     <button
-                        class="btn btn-link p-0 {% if request.user == product.author %}disabled{% endif %} favorite-btn"
+                        class="btn btn-link p-0 {% if request.user.id == product.author_id %}disabled{% endif %} favorite-btn"
                         data-product-favorite-toggle-url="{% url 'eshop:product_favorite_toggle' product.id %}"
                         data-is-authenticated="{% if request.user.is_authenticated %}true{% else %}false{% endif %}"
                         data-login-url="{% url 'users:login' %}"
                     >
-                        {% if product.is_favorited %}
-                            {% bs_icon 'star' extra_classes='favorite-icon icon-empty d-none' %}
-                            {% bs_icon 'star-fill' extra_classes='favorite-icon icon-filled' %}
-                        {% else %}
-                            {% bs_icon 'star' extra_classes='favorite-icon icon-empty' %}
-                            {% bs_icon 'star-fill' extra_classes='favorite-icon icon-filled d-none' %}
-                        {% endif %}
+                        <svg class="bi favorite-icon icon-empty {% if product.is_favorited %}d-none{% endif %}">
+                            <use href="{% static 'images/icons/icons.svg' %}#star"/>
+                        </svg>
+
+                        <svg class="bi favorite-icon icon-filled {% if not product.is_favorited %}d-none{% endif %}">
+                            <use href="{% static 'images/icons/icons.svg' %}#star-fill"/>
+                        </svg>
                     </button>
 
                     <span class="favorites-count">
@@ -81,7 +83,9 @@
                 <button type="button"
                         class="btn btn-sm btn-primary w-100 add-to-cart-btn"
                         data-url="{% url 'eshop:add_to_cart' product.id %}">
-                    {% bs_icon 'cart-plus' extra_classes='me-1' %}
+                    <svg class="bi me-1">
+                        <use href="{% static 'images/icons/icons.svg' %}#cart-plus"/>
+                    </svg>
                     В корзину
                 </button>
             </div>
@@ -89,4 +93,5 @@
 
     </div>
 </div>
+
 

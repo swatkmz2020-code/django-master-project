@@ -1,1 +1,8 @@
 @import url('./scroll-to-top.css');
+
+.bi {
+    width: 1em;
+    height: 1em;
+    fill: currentColor;
+    vertical-align: -0.125em;
+}
