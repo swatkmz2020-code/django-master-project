@@ -70,7 +70,7 @@
                         <!-- Настройки -->
                         <li>
                             <a href="{% url 'users:settings' %}"
-                                class="{% if request.resolver_match.url_name == 'settings' %}active{% endif %}">
+                                class="{% if request.resolver_match.url_name == 'settings' or request.resolver_match.url_name == 'password_change' or request.resolver_match.url_name == 'password_change_done' %}active{% endif %}">
                                 <svg class="bi me-2" aria-hidden="true">
                                     <use href="{% static 'images/icons/icons.svg' %}#gear"/>
                                 </svg>

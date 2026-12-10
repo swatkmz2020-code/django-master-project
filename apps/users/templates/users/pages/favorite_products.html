@@ -1,38 +1,67 @@
 {% extends "users/layouts/profile_base.html" %}
-{% load static %} 
+{% load static %}
 
 {% block page_title %}
-    {{ block.super }} | Избранные товары
+    Gastronom | Избранные товары
 {% endblock page_title %}
 
 {% block styles %}
-    <!-- ДОБАВИЛИ СТИЛИ СЕТКИ КАТАЛОГА -->
     {{ block.super }}
     <link rel="stylesheet" href="{% static 'eshop/css/pages/product_list.css' %}">
     <link rel="stylesheet" href="{% static 'eshop/css/includes/product_container.css' %}">
+    <link rel="stylesheet" href="{% static 'users/css/pages/favorite_products.css' %}">
 {% endblock styles %}
 
 {% block scripts %}
-    <script src="{% static "eshop/js/favorites.js" %}" type="module" defer></script>
+    {{ block.super }}
+    <script src="{% static 'eshop/js/favorites.js' %}" type="module" defer></script>
 {% endblock scripts %}
 
 {% block profile_page_content %}
-    <h1 class="text-center">Избранные товары</h1>
 
-    <div class="container" data-page-type="favorite-products">
-        
-        <div class="products-grid">
-            {% for product in products %}
-                <div class="product-container-wrapper" id="product-card-{{ product.id }}">
-                    {% include 'eshop/includes/product_container.html' %}
-                </div>
-            {% empty %}
-                <p class="text-center w-100">Пока нет избранных товаров.</p>
-            {% endfor %}
-        </div>
-        
+    <div class="favorites-page" data-page-type="favorite-products">
+
+        {% if products %}
+
+            <div class="products-grid">
+
+                {% for product in products %}
+
+                    <div class="product-container-wrapper"
+                        id="product-card-{{ product.id }}">
+
+                        {% include 'eshop/includes/product_container.html' %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="favorites-empty">
+
+                <svg class="bi favorites-empty-icon" aria-hidden="true">
+                    <use href="{% static 'images/icons/icons.svg' %}#bookmark"/>
+                </svg>
+
+                <h3>У вас пока нет избранных товаров</h3>
+
+                <p>
+                    Добавляйте любимые продукты в избранное,
+                    чтобы быстро находить их.
+                </p>
+
+                <a href="{% url 'eshop:product_list' %}"
+                    class="btn favorites-catalog-btn">
+                    Перейти в каталог
+                </a>
+
+            </div>
+
+        {% endif %}
+
     </div>
 
-
 {% endblock profile_page_content %}
-

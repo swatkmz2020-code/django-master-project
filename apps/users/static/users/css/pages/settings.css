@@ -1,14 +1,22 @@
-.icon-wrapper {
-    width: 40px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.2rem;
+/* ========================================
+   НАСТРОЙКИ АККАУНТА — BLACK & GOLD
+======================================== */
+
+.settings-page {
+    --settings-gold: #ffd166;
+    --settings-gold-light: #ffe9a0;
+    --settings-border: #c99a32;
+    --settings-white: #f5f1e8;
+    --settings-muted: #b8ad98;
+    --settings-dark: #171006;
+
+    width: 100%;
+    margin: 0;
+    padding: 0;
 }
 
 
-/* Настройки аккаунта — Black & Gold */
+/* Карточки настроек */
 
 .settings-page .settings-card {
     background: linear-gradient(
@@ -17,73 +25,185 @@
         #19150d,
         #2b210e
     );
-    color: #f5f1e8;
-    border: 1px solid #c99a32;
-    border-radius: 12px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+
+    color: var(--settings-white);
+    border: 1px solid var(--settings-border);
+    border-radius: 14px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     overflow: hidden;
 }
 
 
-/* Заголовки */
+/* Заголовки карточек */
 
 .settings-page .card-header {
     background: transparent;
     border-bottom: 1px solid #65502c;
-    padding: 20px;
+    padding: 22px;
 }
 
 .settings-page .card-title {
-    color: #ffd166;
+    color: var(--settings-gold);
     font-weight: 700;
 }
 
 .settings-page h2.card-title {
-    font-size: 28px;
+    font-size: 24px;
 }
 
 .settings-page h5.card-title {
     font-size: 20px;
 }
 
+.settings-page .card-header .bi {
+    color: var(--settings-gold);
+}
+
 
 /* Содержимое карточек */
 
 .settings-page .card-body {
-    padding: 20px;
+    padding: 22px;
 }
 
 .settings-page .settings-description {
-    color: #f5f1e8;
+    color: var(--settings-white);
     font-size: 16px;
     line-height: 1.6;
 }
 
 
-/* Круглые иконки */
+/* Подписи полей */
 
-.settings-page .icon-wrapper {
+.settings-page .form-label {
+    color: var(--settings-white);
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+
+/* Поля ввода */
+
+.settings-page .form-control {
+    width: 100%;
+    min-height: 46px;
+    background: #24201c;
+    color: var(--settings-white);
+    border: 1px solid #80632c;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 16px;
+    transition: all 0.2s ease;
+}
+
+.settings-page .form-control::placeholder {
+    color: var(--settings-muted);
+    opacity: 1;
+}
+
+.settings-page .form-control:hover {
+    border-color: var(--settings-border);
+}
+
+.settings-page .form-control:focus {
+    background: #24201c;
+    color: var(--settings-white);
+    border-color: var(--settings-gold);
+    box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.15);
+    outline: none;
+}
+
+
+/* Фотография профиля */
+
+.settings-page .settings-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.settings-page .settings-avatar img {
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    border: 2px solid var(--settings-border);
+    border-radius: 50%;
+    box-shadow: 0 0 15px rgba(255, 209, 102, 0.2);
+}
+
+.settings-page .settings-avatar-placeholder {
     display: flex;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
-    width: 45px;
-    height: 45px;
+
+    width: 100px;
+    height: 100px;
+
     background: linear-gradient(
         145deg,
         #ffe9a0,
         #ffd166,
         #e5a623
     );
-    color: #141414;
-    border: 1px solid #c99a32;
+
+    color: var(--settings-dark);
+    border: 1px solid var(--settings-border);
+    border-radius: 50%;
+    font-size: 38px;
+    font-weight: 700;
+    box-shadow: 0 0 15px rgba(255, 209, 102, 0.2);
 }
 
-.settings-page .icon-wrapper .bi {
-    width: 22px;
-    height: 22px;
-    color: #141414;
-    fill: currentColor;
+
+/* Загрузка фотографии */
+
+.settings-page input[type="file"] {
+    color: var(--settings-muted);
+    cursor: pointer;
+}
+
+.settings-page input[type="file"]::file-selector-button {
+    background: linear-gradient(
+        145deg,
+        #ffe9a0,
+        #ffd166,
+        #e5a623
+    );
+
+    color: var(--settings-dark);
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.settings-page input[type="file"]:hover::file-selector-button {
+    background: var(--settings-gold-light);
+}
+
+
+/* Ссылка на текущую фотографию */
+
+.settings-page .card-body a:not(.settings-btn) {
+    color: var(--settings-gold);
+    overflow-wrap: anywhere;
+}
+
+.settings-page .card-body a:not(.settings-btn):hover {
+    color: var(--settings-gold-light);
+}
+
+
+/* Удаление текущей фотографии */
+
+.settings-page input[type="checkbox"] {
+    accent-color: var(--settings-gold);
+    cursor: pointer;
+}
+
+.settings-page input[type="checkbox"] + label {
+    color: var(--settings-white);
+    cursor: pointer;
 }
 
 
@@ -93,33 +213,64 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: transparent;
-    color: #ffd166;
-    border: 1px solid #c99a32;
-    border-radius: 8px;
-    padding: 10px 18px;
-    font-size: 15px;
-    font-weight: 600;
-    transition: all 0.2s ease;
-}
 
-.settings-page .settings-btn:hover,
-.settings-page .settings-btn:active {
     background: linear-gradient(
         145deg,
         #ffe9a0,
         #ffd166,
         #e5a623
     );
-    color: #141414;
-    border-color: #ffd166;
+
+    color: var(--settings-dark);
+    border: 1px solid var(--settings-border);
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-size: 16px;
+    font-weight: 700;
+    transition: all 0.2s ease;
+}
+
+.settings-page .settings-btn .bi {
+    color: inherit;
+    fill: currentColor;
+}
+
+.settings-page .settings-btn:hover,
+.settings-page .settings-btn:active {
+    background: var(--settings-gold-light);
+    color: var(--settings-dark);
+    border-color: var(--settings-gold);
+    box-shadow: 0 0 12px rgba(255, 209, 102, 0.25);
+}
+
+.settings-page .settings-btn:focus-visible {
+    outline: 2px solid var(--settings-gold);
+    outline-offset: 3px;
 }
 
 .settings-page .settings-btn:disabled {
     background: transparent;
-    color: #b8ad98;
+    color: var(--settings-muted);
     border-color: #65502c;
     opacity: 0.65;
+}
+
+
+/* Ошибки заполнения формы */
+
+.settings-page .errorlist {
+    list-style: none;
+    color: var(--settings-gold-light);
+    background: rgba(255, 209, 102, 0.08);
+    border-left: 3px solid var(--settings-gold);
+    border-radius: 5px;
+    padding: 10px 14px;
+    margin: 10px 0;
+    font-size: 14px;
+}
+
+.settings-page .settings-errors {
+    margin-bottom: 20px;
 }
 
 
@@ -127,8 +278,16 @@
 
 @media (max-width: 768px) {
 
+    .settings-page .card-header {
+        padding: 15px;
+    }
+
+    .settings-page .card-body {
+        padding: 15px;
+    }
+
     .settings-page h2.card-title {
-        font-size: 24px;
+        font-size: 22px;
     }
 
     .settings-page h5.card-title {
@@ -137,5 +296,15 @@
 
     .settings-page .settings-btn {
         width: 100%;
+    }
+
+    .settings-page .settings-avatar img,
+    .settings-page .settings-avatar-placeholder {
+        width: 80px;
+        height: 80px;
+    }
+
+    .settings-page .settings-avatar-placeholder {
+        font-size: 30px;
     }
 }

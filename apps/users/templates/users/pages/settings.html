@@ -1,9 +1,8 @@
-
 {% extends 'users/layouts/profile_base.html' %}
 {% load static %}
 
 {% block page_title %}
-    {{ block.super }} | Настройки
+    Gastronom | Настройки
 {% endblock page_title %}
 
 {% block styles %}
@@ -15,108 +14,151 @@
 
     <div class="settings-page">
 
-        <!-- Заголовок настроек -->
+        <!-- Редактирование личных данных -->
 
-        <div class="row">
-            <div class="col-12">
-                <div class="card settings-card mb-4">
+        <div class="card settings-card mb-4">
 
-                    <div class="card-header">
-                        <h2 class="card-title text-center mb-0">
-                            <svg class="bi me-2" aria-hidden="true">
-                                <use href="{% static 'images/icons/icons.svg' %}#gear"/>
-                            </svg>
-                            Настройки аккаунта
-                        </h2>
-                    </div>
-
-                    <div class="card-body">
-                        <p class="settings-description text-center mb-0">
-                            Управление настройками вашего аккаунта
-                        </p>
-                    </div>
-
-                </div>
+            <div class="card-header">
+                <h2 class="card-title mb-0">
+                    <svg class="bi me-2" aria-hidden="true">
+                        <use href="{% static 'images/icons/icons.svg' %}#person"/>
+                    </svg>
+                    Личные данные
+                </h2>
             </div>
+
+            <div class="card-body">
+
+                <form method="post" enctype="multipart/form-data">
+
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="settings-errors">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <!-- Имя и фамилия -->
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.first_name.id_for_label }}"
+                                class="form-label">
+                                Имя
+                            </label>
+
+                            {{ form.first_name }}
+                            {{ form.first_name.errors }}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.last_name.id_for_label }}"
+                                class="form-label">
+                                Фамилия
+                            </label>
+
+                            {{ form.last_name }}
+                            {{ form.last_name.errors }}
+                        </div>
+
+                    </div>
+
+                    <!-- Электронная почта -->
+
+                    <div class="mb-3">
+
+                        <label for="{{ form.email.id_for_label }}"
+                            class="form-label">
+                            Электронная почта
+                        </label>
+
+                        {{ form.email }}
+                        {{ form.email.errors }}
+
+                    </div>
+
+                    <!-- Фотография профиля -->
+
+                    <div class="mb-4">
+
+                        <label for="{{ form.avatar.id_for_label }}"
+                            class="form-label">
+                            Фотография профиля
+                        </label>
+
+                        <div class="settings-avatar mb-3">
+
+                            {% if user.avatar %}
+
+                                <img src="{{ user.avatar.url }}"
+                                    alt="{{ user.username }}">
+
+                            {% else %}
+
+                                <div class="settings-avatar-placeholder">
+                                    {{ user.username|first|upper }}
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                        {{ form.avatar }}
+                        {{ form.avatar.errors }}
+
+                    </div>
+
+                    <!-- Сохранение данных -->
+
+                    <button type="submit" class="btn settings-btn">
+                        Сохранить изменения
+                    </button>
+
+                </form>
+
+            </div>
+
         </div>
 
-        <!-- Карточки настроек -->
+        <!-- Безопасность аккаунта -->
 
-        <div class="row">
+        <div class="card settings-card">
 
-            <!-- Смена пароля -->
+            <div class="card-header">
 
-            <div class="col-md-6 mb-4">
-                <div class="card settings-card h-100">
-                    <div class="card-body">
+                <h2 class="card-title mb-0">
+                    <svg class="bi me-2" aria-hidden="true">
+                        <use href="{% static 'images/icons/icons.svg' %}#shield-lock"/>
+                    </svg>
+                    Безопасность аккаунта
+                </h2>
 
-                        <div class="d-flex align-items-center mb-3">
-
-                            <div class="icon-wrapper rounded-circle me-3">
-                                <svg class="bi" aria-hidden="true">
-                                    <use href="{% static 'images/icons/icons.svg' %}#shield-lock"/>
-                                </svg>
-                            </div>
-
-                            <h5 class="card-title mb-0">
-                                Смена пароля
-                            </h5>
-
-                        </div>
-
-                        <p class="settings-description mb-3">
-                            Измените свой текущий пароль на новый
-                            (потребуется ввести текущий пароль).
-                        </p>
-
-                        <a href="{% url 'users:password_change' %}"
-                            class="btn settings-btn">
-                            <svg class="bi me-2" aria-hidden="true">
-                                <use href="{% static 'images/icons/icons.svg' %}#arrow-right"/>
-                            </svg>
-                            Сменить пароль
-                        </a>
-
-                    </div>
-                </div>
             </div>
 
-            <!-- Сброс пароля -->
+            <div class="card-body">
 
-            <div class="col-md-6 mb-4">
-                <div class="card settings-card h-100">
-                    <div class="card-body">
+                <h5 class="card-title mb-3">
+                    Смена пароля
+                </h5>
 
-                        <div class="d-flex align-items-center mb-3">
+                <p class="settings-description mb-3">
+                    Для изменения пароля необходимо
+                    ввести текущий пароль.
+                </p>
 
-                            <div class="icon-wrapper rounded-circle me-3">
-                                <svg class="bi" aria-hidden="true">
-                                    <use href="{% static 'images/icons/icons.svg' %}#arrow-clockwise"/>
-                                </svg>
-                            </div>
+                <a href="{% url 'users:password_change' %}"
+                    class="btn settings-btn">
 
-                            <h5 class="card-title mb-0">
-                                Сброс пароля
-                            </h5>
+                    <svg class="bi me-2" aria-hidden="true">
+                        <use href="{% static 'images/icons/icons.svg' %}#arrow-right"/>
+                    </svg>
 
-                        </div>
+                    Сменить пароль
 
-                        <p class="settings-description mb-3">
-                            Восстановление пароля через электронную
-                            почту пока недоступно.
-                        </p>
+                </a>
 
-                        <button type="button"
-                            class="btn settings-btn"
-                            disabled>
-                            <svg class="bi me-2" aria-hidden="true">
-                                <use href="{% static 'images/icons/icons.svg' %}#envelope"/>
-                            </svg>
-                            Сбросить пароль
-                        </button>
-
-                    </div>
-                </div>
             </div>
 
         </div>

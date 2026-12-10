@@ -1,18 +1,69 @@
 {% extends "eshop/base.html" %}
 {% load django_bootstrap5 %}
+{% load static %}
 
 {% block page_title %}
     Gastronom | Регистрация
 {% endblock page_title %}
 
-{% block page_content %}
-    <form method="POST">
-        {% csrf_token %}
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'users/css/pages/register.css' %}">
+{% endblock styles %}
 
-        <div class="w-50 mx-auto">
-            <h1 class="text-center">Регистрация</h1>
-            {% bootstrap_form form %}
-            <button type="submit" class="btn btn-dark w-100">Создать аккаунт</button>
+{% block page_content %}
+
+    <div class="register-page">
+
+        <div class="register-card">
+
+            <!-- Иконка регистрации -->
+
+            <div class="register-icon">
+                <svg class="bi" aria-hidden="true">
+                    <use href="{% static 'images/icons/icons.svg' %}#person-plus"/>
+                </svg>
+            </div>
+
+            <!-- Заголовок -->
+
+            <h1 class="register-title">
+                Регистрация
+            </h1>
+
+            <p class="register-description">
+                Создайте свой аккаунт в Gastronom!
+            </p>
+
+            <!-- Форма регистрации -->
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                {% bootstrap_form form %}
+
+                <button type="submit" class="btn register-btn">
+                    <svg class="bi me-2" aria-hidden="true">
+                        <use href="{% static 'images/icons/icons.svg' %}#person-plus"/>
+                    </svg>
+                    Создать аккаунт
+                </button>
+
+            </form>
+
+            <!-- Переход на страницу входа -->
+
+            <div class="register-footer">
+                Уже есть аккаунт?
+
+                <a href="{% url 'users:login' %}">
+                    Войти
+                </a>
+            </div>
+
         </div>
-    </form>
+
+    </div>
+
 {% endblock page_content %}

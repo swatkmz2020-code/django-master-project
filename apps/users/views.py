@@ -4,9 +4,10 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.views import LoginView as AuthLoginView, LogoutView as AuthLogoutView, PasswordChangeView
+from .forms import ProfileUpdateForm
 from django.urls import reverse_lazy
+from django.views.generic import UpdateView
 from django.views.generic import CreateView, DetailView, ListView, TemplateView
-from django.views.generic.list import MultipleObjectMixin
 
 from users.forms import CustomAuthenticationForm, RegisterForm
 from django.utils.decorators import method_decorator
@@ -54,24 +55,15 @@ class FavoriteProductsView(ListView):
 
 
 @method_decorator(never_cache, name='dispatch')
-class ProfileView(DetailView, MultipleObjectMixin):
+class ProfileView(LoginRequiredMixin, DetailView):
     model = User
     slug_url_kwarg = 'username'
     slug_field = 'username'
     template_name = 'users/pages/profile.html'
-    # context_object_name = 'user' # Необязательно
-    paginate_by = 4
+    context_object_name = 'user'
 
-    def get_context_data(self, **kwargs):
-        products = self.object.products.all()  # type: ignore
-        
-        # Заполняем queryset, чтобы django было что пагинировать
-        context = super().get_context_data(object_list=products, **kwargs)
-        
-        context['products'] = context['object_list']
-        del context['object_list']
-        
-        return context
+    def get_queryset(self):
+        return User.objects.filter(pk=self.request.user.pk)
 
 
 class CustomPasswordChangeView(PasswordChangeView):
@@ -87,9 +79,18 @@ class PasswordChangeDoneView(TemplateView):
     template_name = 'users/pages/password_change_done.html'
 
 
-class SettingsView(TemplateView):
-    """Страница настроек профиля"""
+@method_decorator(never_cache, name='dispatch')
+class SettingsView(LoginRequiredMixin, UpdateView):
+    """Редактирование настроек личного кабинета."""
+
+    model = User
+    form_class = ProfileUpdateForm
     template_name = 'users/pages/settings.html'
+    context_object_name = 'user'
+    success_url = reverse_lazy('users:settings')
+
+    def get_object(self, queryset=None):
+        return self.request.user
 
 
 class MyOrdersView(LoginRequiredMixin, ListView):

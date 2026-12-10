@@ -1,18 +1,76 @@
 {% extends "eshop/base.html" %}
 {% load django_bootstrap5 %}
+{% load static %}
 
 {% block page_title %}
     Gastronom | Вход в аккаунт
 {% endblock page_title %}
 
-{% block page_content %}
-    <form method="POST">
-        {% csrf_token %}
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'users/css/pages/login.css' %}">
+{% endblock styles %}
 
-        <div class="w-50 mx-auto">
-            <h1 class="text-center">Вход в аккаунт</h1>
-            {% bootstrap_form form %}
-            <button type="submit" class="btn btn-dark w-100">Войти</button>
+{% block page_content %}
+
+    <div class="login-page">
+
+        <div class="login-card">
+
+            <!-- Заголовок -->
+
+            <div class="login-header">
+
+                <div class="login-icon">
+                    <svg class="bi" aria-hidden="true">
+                        <use href="{% static 'images/icons/icons.svg' %}#person"/>
+                    </svg>
+                </div>
+
+                <h1>Вход в аккаунт</h1>
+
+                <p>Добро пожаловать в Gastronom!</p>
+
+            </div>
+
+            <!-- Форма авторизации -->
+
+            <form method="POST" class="login-form">
+
+                {% csrf_token %}
+
+                {% bootstrap_form form %}
+
+                {% if next %}
+                    <input type="hidden" name="next" value="{{ next }}">
+                {% endif %}
+
+                <button type="submit" class="btn login-submit-btn">
+
+                    <svg class="bi me-2" aria-hidden="true">
+                        <use href="{% static 'images/icons/icons.svg' %}#box-arrow-in-right"/>
+                    </svg>
+
+                    Войти
+
+                </button>
+
+            </form>
+
+            <!-- Регистрация -->
+
+            <div class="login-footer">
+
+                <span>Нет аккаунта?</span>
+
+                <a href="{% url 'users:register' %}">
+                    Зарегистрироваться
+                </a>
+
+            </div>
+
         </div>
-    </form>
+
+    </div>
+
 {% endblock page_content %}

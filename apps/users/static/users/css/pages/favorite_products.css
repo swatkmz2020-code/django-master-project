@@ -1,0 +1,159 @@
+/* ========================================
+   ИЗБРАННОЕ — BLACK & GOLD
+======================================== */
+
+.favorites-page {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+
+/* Сетка избранных товаров */
+
+.favorites-page .products-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+
+    align-items: start;
+}
+
+
+/* Карточки товаров */
+
+.favorites-page .product-container-wrapper {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.favorites-page .product-container {
+    width: 100%;
+    margin: 0;
+}
+
+
+/* Пустое избранное */
+
+.favorites-empty {
+    width: 100%;
+    padding: 50px 25px;
+
+    background: linear-gradient(
+        145deg,
+        #0d0d0d,
+        #19150d,
+        #2b210e
+    );
+
+    color: #f5f1e8;
+    border: 1px solid #c99a32;
+    border-radius: 14px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+
+/* Иконка пустого избранного */
+
+.favorites-empty .favorites-empty-icon {
+    display: block;
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 20px;
+
+    color: #ffd166;
+    fill: currentColor;
+}
+
+
+/* Заголовок и описание */
+
+.favorites-empty h3 {
+    color: #ffd166;
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+.favorites-empty p {
+    color: #f5f1e8;
+    font-size: 16px;
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+
+/* Кнопка перехода в каталог */
+
+.favorites-empty .favorites-catalog-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    background: linear-gradient(
+        145deg,
+        #ffe9a0,
+        #ffd166,
+        #e5a623
+    );
+
+    color: #171006;
+    border: 1px solid #c99a32;
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-size: 16px;
+    font-weight: 700;
+    transition: all 0.2s ease;
+}
+
+.favorites-empty .favorites-catalog-btn:hover {
+    background: #ffe9a0;
+    color: #171006;
+    border-color: #ffd166;
+}
+
+
+/* Адаптация под планшеты */
+
+@media (max-width: 1200px) {
+
+    .favorites-page .products-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+
+/* Мобильная адаптация */
+
+@media (max-width: 576px) {
+
+    .favorites-page .products-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .favorites-empty {
+        padding: 30px 15px;
+    }
+
+    .favorites-empty h3 {
+        font-size: 20px;
+    }
+
+    .favorites-empty .favorites-empty-icon {
+        width: 50px;
+        height: 50px;
+    }
+
+    .favorites-empty .favorites-catalog-btn {
+        width: 100%;
+    }
+}

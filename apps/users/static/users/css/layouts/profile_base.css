@@ -314,3 +314,13 @@
 .profile-sidebar .profile-nav a.active .bi {
     color: #171006 !important;
 }
+
+/* Корректное отображение фотографии профиля */
+
+.profile-sidebar .avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    border-radius: 50%;
+}
