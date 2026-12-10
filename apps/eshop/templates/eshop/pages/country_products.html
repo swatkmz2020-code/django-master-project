@@ -1,3 +1,4 @@
+
 {% extends 'eshop/base.html' %}
 {% load static %}
 
@@ -9,7 +10,6 @@
     {{ block.super }}
     <link rel="stylesheet" href="{% static 'eshop/css/pages/product_list.css' %}">
     <link rel="stylesheet" href="{% static 'eshop/css/includes/product_container.css' %}">
-    <link rel="stylesheet" href="{% static 'eshop/css/pages/index.css' %}">
 {% endblock styles %}
 
 {% block scripts %}
@@ -19,36 +19,45 @@
 
 {% block page_content %}
 
-<div class="container-fluid py-3">
+    <div class="container-fluid py-3 catalog-page">
 
-    <a href="javascript:history.back()"
-        class="text-decoration-none">
-        <svg class="bi me-1" aria-hidden="true">
-            <use href="{% static 'images/icons/icons.svg' %}#arrow-left"/>
-        </svg>
-        Назад
-    </a>
+        <!-- Кнопка возврата -->
 
-    <h1 class="home-section-title my-4">
-        {{ country }}
-    </h1>
+        <a href="javascript:history.back()"
+            class="catalog-back">
+            <svg class="bi me-1" aria-hidden="true">
+                <use href="{% static 'images/icons/icons.svg' %}#arrow-left"/>
+            </svg>
+            Назад
+        </a>
 
-    {% if products %}
+        <!-- Страна происхождения -->
 
-        <div class="products-grid">
+        <h1 class="catalog-section-title">
+            Страна происхождения: {{ country }}
+        </h1>
 
-            {% for product in products %}
-                {% include 'eshop/includes/product_container.html' %}
-            {% endfor %}
+        <!-- Товары выбранной страны -->
 
-        </div>
+        {% if products %}
 
-    {% else %}
+            <div class="products-grid">
 
-        <p>Товары из этой страны пока отсутствуют.</p>
+                {% for product in products %}
+                    {% include 'eshop/includes/product_container.html' %}
+                {% endfor %}
 
-    {% endif %}
+            </div>
 
-</div>
+        {% else %}
+
+            <div class="catalog-empty">
+                <h3>Товары из этой страны пока отсутствуют</h3>
+                <p>Загляните к нам немного позже.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
 
 {% endblock page_content %}

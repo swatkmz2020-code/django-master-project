@@ -1,9 +1,89 @@
-.products-grid {
-    display: grid;
-    /* auto-fill автоматически размещает карточки по горизонтали, сколько влезает в экран */
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 20px; /* Отступы между карточками */
-    padding: 20px 0;
-    width: 100%;
+
+/* Категории, теги и страны — Black & Gold */
+
+
+/* Кнопка возврата */
+
+.catalog-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 18px;
+    color: #8a6015;
+    background: transparent;
+    border: 1px solid #c99a32;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
 }
 
+.catalog-back:hover,
+.catalog-back:active {
+    background: #ffd166;
+    border-color: #ffd166;
+    color: #141414;
+}
+
+
+/* Заголовок раздела */
+
+.catalog-section-title {
+    color: #8a6015;
+    font-size: 30px;
+    font-weight: 700;
+    margin: 25px 0 5px;
+}
+
+
+/* Пустой раздел каталога */
+
+.catalog-empty {
+    background: linear-gradient(
+        145deg,
+        #0d0d0d,
+        #19150d,
+        #2b210e
+    );
+    border: 1px solid #c99a32;
+    border-radius: 16px;
+    padding: 40px 20px;
+    text-align: center;
+    margin: 20px 0;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+}
+
+.catalog-empty h3 {
+    color: #ffd166;
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+.catalog-empty p {
+    color: #f5f1e8;
+    font-size: 16px;
+    margin-bottom: 0;
+}
+
+
+/* Мобильная адаптация */
+
+@media (max-width: 768px) {
+
+    .catalog-section-title {
+        font-size: 24px;
+    }
+
+    .catalog-empty h3 {
+        font-size: 20px;
+    }
+}
+
+/* Выравнивание заголовка и кнопки по сетке товаров */
+
+.catalog-page .catalog-section-title,
+.catalog-page .catalog-back {
+    margin-left: max(0px, calc((100% - 1330px) / 2));
+}

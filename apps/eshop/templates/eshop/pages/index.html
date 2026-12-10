@@ -19,38 +19,87 @@
 {% block page_content %}
 
 <div class="container-fluid py-3">
-    <!-- Приветственный баннер -->
-<section class="home-banner mb-4">
-    <div class="home-banner-content">
-        <h1>Добро пожаловать в Gastronom!</h1>
 
-        <h2>Свежие продукты каждый день</h2>
+    <!-- Приветственный баннер Black & Gold -->
+    <section class="home-banner mb-4">
+        <div class="home-banner-content">
 
-        <p>
-            Широкий ассортимент продуктов питания
-            по доступным ценам.
-        </p>
+            <!-- Золотая эмблема Gastronom -->
+            <svg class="home-banner-logo"
+                viewBox="0 0 480 140"
+                role="img"
+                aria-label="Gastronom">
 
-        <a href="{% url 'eshop:product_list' %}"
-            class="btn btn-primary btn-lg">
-            Перейти в каталог
-            <svg class="bi ms-2" aria-hidden="true">
-                <use href="{% static 'images/icons/icons.svg' %}#arrow-right"/>
+                <defs>
+                    <linearGradient id="gastronomGold"
+                        x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#fff1b0"/>
+                        <stop offset="45%" stop-color="#ffcf55"/>
+                        <stop offset="100%" stop-color="#b77a13"/>
+                    </linearGradient>
+                </defs>
+
+                <!-- Поварской колпак -->
+                <g fill="none"
+                    stroke="url(#gastronomGold)"
+                    stroke-width="4">
+                    <path d="M215 65 L210 40
+                        C185 40 185 8 210 12
+                        C220 -5 250 -5 260 12
+                        C285 8 295 40 270 40
+                        L265 65 Z"/>
+                    <path d="M214 54 Q240 47 267 54"/>
+                </g>
+
+                <!-- Название магазина -->
+                <text x="240" y="112"
+                    text-anchor="middle"
+                    font-family="Georgia, serif"
+                    font-size="52"
+                    font-weight="bold"
+                    fill="url(#gastronomGold)">
+                    GASTRONOM
+                </text>
+
+                <path d="M65 132 Q240 110 415 132"
+                    fill="none"
+                    stroke="url(#gastronomGold)"
+                    stroke-width="4"/>
             </svg>
-        </a>
-    </div>
 
-    <!-- Изображение баннера -->
-    <div class="home-banner-picture">
-        <img src="{% static 'images/home-banner.png' %}"
-            alt="Свежие продукты Gastronom"
-            class="home-banner-image">
-    </div>
-</section>
+            <h1>
+                Добро пожаловать!
+            </h1>
 
-<h2 class="home-section-title mb-3">
-    Наши товары
-</h2>
+            <h2>Свежие продукты каждый день</h2>
+
+            <p>
+                Широкий ассортимент продуктов питания
+                по доступным ценам.
+            </p>
+
+            <a href="{% url 'eshop:product_list' %}"
+                class="btn btn-primary btn-lg">
+
+                <svg class="bi me-2" aria-hidden="true">
+                    <use href="{% static 'images/icons/icons.svg' %}#cart"/>
+                </svg>
+
+                Перейти в каталог
+
+                <svg class="bi ms-2" aria-hidden="true">
+                    <use href="{% static 'images/icons/icons.svg' %}#arrow-right"/>
+                </svg>
+            </a>
+        </div>
+
+        <!-- Изображение продуктов справа -->
+        <div class="home-banner-picture">
+            <img src="{% static 'images/home-banner.png' %}"
+                alt="Свежие продукты Gastronom"
+                class="home-banner-image">
+        </div>
+    </section>
 
     {% if products %}
 

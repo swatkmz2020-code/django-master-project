@@ -1,43 +1,153 @@
+/* Приветственный баннер Black & Gold */
 
-/* Приветственный баннер */
 .home-banner {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 30px;
-    background: linear-gradient(120deg, #194d47, #28786a);
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            ellipse at 85% 100%,
+            rgba(190, 125, 20, 0.25),
+            transparent 45%
+        ),
+        radial-gradient(
+            ellipse at 40% 0%,
+            rgba(218, 165, 32, 0.18),
+            transparent 45%
+        ),
+        linear-gradient(120deg, #050505, #1c1408, #080808);
+
     color: #ffffff;
-    border-radius: 12px;
-    padding: 35px 40px;
+    border: 1px solid #d4a437;
+    border-radius: 16px;
+    padding: 30px 40px;
+
+    box-shadow:
+        0 6px 20px rgba(0, 0, 0, 0.25),
+        inset 0 0 20px rgba(218, 165, 32, 0.08);
 }
 
-/* Текст баннера */
+
+/* Левая часть баннера */
+
 .home-banner-content {
+    position: relative;
     flex: 1;
+    min-width: 0;
+    z-index: 1;
 }
+
+
+/* Золотая эмблема */
+
+.home-banner-logo {
+    display: block;
+    width: 100%;
+    max-width: 340px;
+    height: auto;
+    margin: 0 auto 15px;
+}
+
+
+/* Приветствие */
 
 .home-banner h1 {
-    font-size: 36px;
+    font-family: Georgia, serif;
+    font-size: clamp(26px, 2.6vw, 36px);
     font-weight: 700;
+    color: #ffffff;
     margin-bottom: 15px;
 }
+
+.home-banner h1 span {
+    color: #ffcf55;
+    text-shadow: 0 2px 8px rgba(218, 165, 32, 0.35);
+}
+
+
+/* Золотая лента */
 
 .home-banner h2 {
-    font-size: 24px;
-    color: #ffeb3b;
+    display: inline-block;
+    background: linear-gradient(
+        110deg,
+        #b77a13,
+        #ffe49a,
+        #f5bc35,
+        #bd8119
+    );
+
+    color: #100d08;
+    font-family: Georgia, serif;
+    font-size: 23px;
+    font-weight: 700;
+    padding: 10px 28px;
     margin-bottom: 15px;
+
+    clip-path: polygon(
+        5% 0,
+        100% 0,
+        95% 100%,
+        0 100%
+    );
 }
 
+
+/* Описание */
+
 .home-banner p {
+    color: #f0f0f0;
     font-size: 17px;
     margin-bottom: 25px;
 }
 
-/* Изображение баннера */
+
+/* Золотая кнопка каталога */
+
+.home-banner .btn-primary {
+    background: linear-gradient(
+        120deg,
+        #fff0b0,
+        #ffcf55,
+        #d99b20
+    );
+
+    color: #111111;
+    border: 1px solid #f6cf68;
+    border-radius: 12px;
+    padding: 12px 25px;
+    font-weight: 700;
+
+    box-shadow: 0 3px 15px rgba(255, 193, 7, 0.3);
+    transition: all 0.25s ease;
+}
+
+.home-banner .btn-primary:hover {
+    background: linear-gradient(
+        120deg,
+        #fff5cf,
+        #ffdc73,
+        #edb638
+    );
+
+    color: #000000;
+    box-shadow: 0 4px 22px rgba(255, 193, 7, 0.5);
+    transform: translateY(-2px);
+}
+
+
+/* Фотография продуктов справа */
+
 .home-banner-picture {
+    position: relative;
     flex: 1;
     min-width: 0;
     text-align: center;
+    z-index: 1;
 }
 
 .home-banner-image {
@@ -45,9 +155,12 @@
     max-width: 650px;
     height: auto;
     object-fit: contain;
+    filter: drop-shadow(0 8px 15px rgba(0, 0, 0, 0.6));
 }
 
+
 /* Заголовок каталога */
+
 .home-section-title {
     color: #194d47;
     font-weight: 700;
@@ -55,7 +168,9 @@
     padding-left: 12px;
 }
 
+
 /* Адаптация для мобильных устройств */
+
 @media (max-width: 768px) {
     .home-banner {
         flex-direction: column;
@@ -64,15 +179,54 @@
         gap: 20px;
     }
 
+    .home-banner-logo {
+        max-width: 260px;
+    }
+
     .home-banner h1 {
         font-size: 26px;
     }
 
     .home-banner h2 {
-        font-size: 20px;
+        font-size: 18px;
+        padding: 10px 20px;
     }
 
     .home-banner-image {
         max-width: 450px;
     }
+}
+
+/* Выравнивание содержимого баннера */
+
+.home-banner-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 16px;
+}
+
+.home-banner-logo {
+    max-width: 380px;
+    margin: 0;
+}
+
+.home-banner h1 {
+    margin: 0;
+}
+
+.home-banner h2 {
+    margin: 0;
+}
+
+.home-banner p {
+    max-width: 480px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.home-banner .btn-primary {
+    margin-top: 5px;
 }

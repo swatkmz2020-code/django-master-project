@@ -1,0 +1,307 @@
+
+/* =========================================
+   GASTRONOM — BLACK & GOLD
+   Страница поиска товаров
+   ========================================= */
+
+
+/* Основная страница */
+
+.search-page {
+    --search-gold: #ffd166;
+    --search-gold-light: #ffe9a0;
+    --search-border: #c99a32;
+    --search-white: #f5f1e8;
+    --search-muted: #b8ad98;
+    --search-dark: #171006;
+}
+
+
+/* Заголовок страницы */
+
+.search-title {
+    color: #8a6015;
+    font-size: 30px;
+    font-weight: 700;
+    margin-bottom: 25px;
+}
+
+
+/* Панель поиска */
+
+.search-panel {
+    background: linear-gradient(
+        145deg,
+        #0d0d0d,
+        #19150d,
+        #2b210e
+    );
+    color: var(--search-white);
+    border: 1px solid var(--search-border);
+    border-radius: 16px;
+    padding: 25px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+}
+
+
+/* Форма поиска */
+
+.search-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+
+/* Поле ввода */
+
+.search-input-wrapper {
+    width: 100%;
+}
+
+.search-input {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 18px;
+    background-color: #24201c;
+    color: var(--search-white);
+    border: 1px solid #80632c;
+    border-radius: 10px;
+    font-size: 16px;
+    transition: all 0.2s ease;
+}
+
+.search-input::placeholder {
+    color: var(--search-muted);
+}
+
+.search-input:focus {
+    background-color: #29241d;
+    color: #ffffff;
+    border-color: var(--search-gold);
+    box-shadow: 0 0 10px rgba(255, 209, 102, 0.2);
+}
+
+
+/* Дополнительные параметры поиска */
+
+.search-options {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 25px;
+}
+
+.search-checkbox {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--search-white);
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.search-checkbox input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: #ffd166;
+    cursor: pointer;
+}
+
+.search-checkbox:hover {
+    color: var(--search-gold);
+}
+
+
+/* Расположение кнопок */
+
+.search-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+
+/* Золотая кнопка поиска */
+
+.search-submit-btn {
+    min-width: 150px;
+    padding: 10px 24px;
+    background: linear-gradient(
+        110deg,
+        #ffe9a0,
+        #ffd166,
+        #e5a623
+    );
+    color: var(--search-dark);
+    border: 1px solid #e9b949;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    transition: all 0.2s ease;
+}
+
+.search-submit-btn:hover {
+    background: linear-gradient(
+        110deg,
+        #fff2bd,
+        #ffda75,
+        #f4b52d
+    );
+    color: #000000;
+    border-color: #ffe9a0;
+    box-shadow: 0 0 12px rgba(255, 209, 102, 0.4);
+}
+
+
+/* Кнопка очистки поиска */
+
+.search-reset-btn {
+    min-width: 150px;
+    padding: 10px 24px;
+    background: transparent;
+    color: var(--search-gold);
+    border: 1px solid var(--search-border);
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.search-reset-btn:hover,
+.search-reset-btn:active {
+    background: var(--search-gold);
+    color: var(--search-dark);
+    border-color: var(--search-gold);
+}
+
+
+/* Заголовок результатов поиска */
+
+.search-results-title {
+    color: #8a6015;
+    font-size: 24px;
+    font-weight: 700;
+    margin: 25px 0 10px;
+}
+
+
+/* Сообщение об отсутствии товаров */
+
+.search-empty {
+    background: linear-gradient(
+        145deg,
+        #0d0d0d,
+        #19150d,
+        #2b210e
+    );
+    border: 1px solid var(--search-border);
+    border-radius: 16px;
+    padding: 50px 20px;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+}
+
+.search-empty-icon {
+    width: 65px;
+    height: 65px;
+    color: var(--search-gold);
+    margin-bottom: 20px;
+}
+
+.search-empty h3 {
+    color: var(--search-gold);
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+.search-empty p {
+    color: var(--search-white);
+    font-size: 16px;
+    margin-bottom: 0;
+}
+
+
+/* Пагинация */
+
+.search-pagination {
+    display: flex;
+    justify-content: center;
+    margin: 25px 0;
+}
+
+.search-pagination .pagination {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+}
+
+.search-pagination .page-link {
+    background-color: #19150d;
+    color: var(--search-gold);
+    border: 1px solid var(--search-border);
+    border-radius: 8px !important;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.search-pagination .page-link:hover,
+.search-pagination .page-item.active .page-link {
+    background-color: var(--search-gold);
+    color: var(--search-dark);
+    border-color: var(--search-gold);
+}
+
+.search-pagination .page-item.disabled .page-link {
+    background-color: #24201c;
+    color: var(--search-muted);
+    border-color: #65502c;
+}
+
+
+/* Мобильная адаптация */
+
+@media (max-width: 768px) {
+
+    .search-title {
+        font-size: 24px;
+    }
+
+    .search-panel {
+        padding: 15px;
+    }
+
+    .search-options {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .search-actions {
+        flex-direction: column;
+    }
+
+    .search-submit-btn,
+    .search-reset-btn {
+        width: 100%;
+    }
+
+    .search-results-title {
+        font-size: 20px;
+    }
+
+    .search-empty {
+        padding: 30px 15px;
+    }
+
+    .search-empty h3 {
+        font-size: 22px;
+    }
+
+    .search-empty-icon {
+        width: 50px;
+        height: 50px;
+    }
+}

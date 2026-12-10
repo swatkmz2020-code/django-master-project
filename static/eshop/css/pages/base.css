@@ -1,8 +1,183 @@
+
 @import url('./scroll-to-top.css');
+
+
+/* Фирменная цветовая гамма Gastronom */
+
+:root {
+    --gastronom-black: #141414;
+    --gastronom-graphite: #242424;
+    --gastronom-gold: #ffcf55;
+    --gastronom-gold-dark: #e5a823;
+    --gastronom-white: #f5f1e8;
+}
+
+
+/* SVG-иконки */
 
 .bi {
     width: 1em;
     height: 1em;
     fill: currentColor;
     vertical-align: -0.125em;
+}
+
+
+/* Навигационная панель */
+
+header .navbar {
+    background: linear-gradient(
+        135deg,
+        #101010,
+        #242424
+    ) !important;
+    border-bottom: 1px solid var(--gastronom-gold) !important;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2);
+}
+
+
+/* Название магазина */
+
+header .navbar-brand {
+    color: var(--gastronom-gold);
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    transition: color 0.2s ease;
+}
+
+header .navbar-brand:hover {
+    color: #ffe9a3;
+}
+
+
+/* Ссылки навигации */
+
+header .navbar .nav-link {
+    color: var(--gastronom-white);
+    transition: color 0.2s ease;
+}
+
+header .navbar .nav-link:hover {
+    color: var(--gastronom-gold);
+}
+
+header .navbar .nav-link .bi {
+    color: var(--gastronom-gold);
+}
+
+
+/* Поле поиска */
+
+header .navbar input[type="search"] {
+    background-color: var(--gastronom-graphite);
+    color: var(--gastronom-white);
+    border: 1px solid #80632c;
+    border-right: none;
+    border-radius: 50px 0 0 50px !important;
+}
+
+header .navbar input[type="search"]::placeholder {
+    color: #b5b5b5;
+}
+
+header .navbar input[type="search"]:focus {
+    background-color: #292929;
+    color: #ffffff;
+    border-color: var(--gastronom-gold);
+    box-shadow: 0 0 8px rgba(255, 207, 85, 0.2);
+}
+
+
+/* Золотая кнопка поиска */
+
+header .navbar form[role="search"] .btn-primary {
+    background: linear-gradient(
+        135deg,
+        #ffe9a3,
+        #ffcf55,
+        #e5a823
+    );
+    color: #141414;
+    border: 1px solid var(--gastronom-gold);
+    border-radius: 0 50px 50px 0 !important;
+    transition: all 0.2s ease;
+}
+
+header .navbar form[role="search"] .btn-primary:hover {
+    background: linear-gradient(
+        135deg,
+        #fff0bd,
+        #ffda70
+    );
+    color: #000000;
+    box-shadow: 0 0 12px rgba(255, 207, 85, 0.4);
+}
+
+
+/* Счётчик товаров в корзине */
+
+header #cartCounter {
+    background: linear-gradient(
+        135deg,
+        #ffe9a3,
+        #e5a823
+    ) !important;
+    color: #141414 !important;
+    font-weight: 700;
+    min-width: 20px;
+    box-shadow: 0 0 6px rgba(255, 207, 85, 0.25);
+}
+
+
+/* Кнопка мобильного меню */
+
+header .navbar-toggler {
+    border-color: var(--gastronom-gold);
+}
+
+
+/* Подвал сайта — Black & Gold */
+
+footer {
+    background: linear-gradient(
+        135deg,
+        #101010,
+        #242424
+    ) !important;
+    border-top: 1px solid #c99a32 !important;
+    color: #f5f1e8 !important;
+    padding: 20px 0 !important;
+    text-align: center;
+}
+
+
+/* Название магазина — золотое */
+
+footer .footer-brand {
+    color: #ffd166 !important;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+}
+
+
+/* Слоган магазина — белый */
+
+footer .footer-slogan {
+    color: #f5f1e8 !important;
+    font-size: 16px;
+    font-weight: 400;
+    margin-bottom: 12px;
+}
+
+
+/* Авторские права — приглушённый цвет */
+
+footer .footer-copyright {
+    color: #b8ad98 !important;
+    font-size: 13px;
+    font-weight: 400;
+    margin-top: 8px;
 }

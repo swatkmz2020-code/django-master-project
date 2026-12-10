@@ -1,3 +1,4 @@
+
 {% extends "eshop/base.html" %}
 {% load static %}
 
@@ -6,68 +7,161 @@
 {% endblock page_title %}
 
 {% block styles %}
+    {{ block.super }}
     <link rel="stylesheet" href="{% static 'eshop/css/pages/products_search.css' %}">
     <link rel="stylesheet" href="{% static 'eshop/css/includes/product_container.css' %}">
 {% endblock styles %}
 
-
 {% block scripts %}
-    <script src="{% static "eshop/js/favorites.js" %}" type="module" defer></script>
+    {{ block.super }}
+    <script src="{% static 'eshop/js/favorites.js' %}" type="module" defer></script>
 {% endblock scripts %}
 
 {% block page_content %}
-    <h1>Поиск товаров</h1>
 
-    <form> {# method="GET" Указывать необязательно #}
-        <input
-            type="text"
-            name="q"
-            value="{{ request.GET.q }}"
-            placeholder="Введите ваш запрос"
-            autocomplete="off"
-            spellcheck="false"
-        >
+    <div class="container-fluid py-4 search-page">
 
-        <label>
-            <input
-                type="checkbox"
-                name="in_categories"
-                {% if request.GET.in_categories %}checked{% endif %}
-            >
-            Искать в категориях
-        </label>
+        <!-- Заголовок страницы -->
 
-        <label>
-            <input
-                type="checkbox"
-                name="in_tags"
-                {% if request.GET.in_tags %}checked{% endif %}
-            >
-            Искать в тегах
-        </label>
+        <h1 class="search-title">
+            <svg class="bi me-2">
+                <use href="{% static 'images/icons/icons.svg' %}#search"/>
+            </svg>
+            Поиск товаров
+        </h1>
 
-        <button type="submit">Найти</button>
-        <button type="reset">Очистить</button>
-    </form>
+        <!-- Панель поиска -->
 
-    {% if search_performed %}
-        {% if products %}
-            <h2>Найден(-о) {{ paginator.count }} товар(-а, -ов):</h2>
-            <!-- Добавляем открывающий тег сетки перед циклом -->
-            <div class="products-grid">
-                {% for product in products %}
-                    {% include 'eshop/includes/product_container.html' %}
-                {% endfor %}
-            </div> <!-- Закрываем тег сетки после цикла -->
-        
-        {% include 'eshop/includes/pagination.html' %}
+        <div class="search-panel">
 
+            <form method="get" class="search-form">
 
-            {% include "eshop/includes/pagination.html" %}
+                <div class="search-input-wrapper">
+
+                    <input
+                        type="text"
+                        name="q"
+                        class="form-control search-input"
+                        value="{{ request.GET.q }}"
+                        placeholder="Введите название товара..."
+                        autocomplete="off"
+                        spellcheck="false"
+                    >
+
+                </div>
+
+                <!-- Дополнительные параметры -->
+
+                <div class="search-options">
+
+                    <label class="search-checkbox">
+                        <input
+                            type="checkbox"
+                            name="in_categories"
+                            {% if request.GET.in_categories %}checked{% endif %}
+                        >
+                        Искать в категориях
+                    </label>
+
+                    <label class="search-checkbox">
+                        <input
+                            type="checkbox"
+                            name="in_tags"
+                            {% if request.GET.in_tags %}checked{% endif %}
+                        >
+                        Искать в тегах
+                    </label>
+
+                </div>
+
+                <!-- Кнопки поиска -->
+
+                <div class="search-actions">
+
+                    <button
+                        type="submit"
+                        class="btn search-submit-btn">
+
+                        <svg class="bi me-2">
+                            <use href="{% static 'images/icons/icons.svg' %}#search"/>
+                        </svg>
+
+                        Найти
+                    </button>
+
+                    <a
+                        href="{{ request.path }}"
+                        class="btn search-reset-btn">
+                        Очистить
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+        <!-- Результаты поиска -->
+
+        {% if search_performed %}
+
+            {% if products %}
+
+                <h2 class="search-results-title">
+                    Найдено товаров: {{ paginator.count }}
+                </h2>
+
+                <div class="products-grid">
+
+                    {% for product in products %}
+                        {% include 'eshop/includes/product_container.html' %}
+                    {% endfor %}
+
+                </div>
+
+                <!-- Пагинация -->
+
+                <div class="search-pagination">
+                    {% include 'eshop/includes/pagination.html' %}
+                </div>
+
+            {% else %}
+
+                <div class="search-empty">
+
+                    <svg class="bi search-empty-icon">
+                        <use href="{% static 'images/icons/icons.svg' %}#search"/>
+                    </svg>
+
+                    <h3>Товары не найдены</h3>
+
+                    <p>
+                        По вашему запросу ничего не найдено.
+                        Попробуйте изменить параметры поиска.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
         {% else %}
-            <p>По вашему запросу ничего не найдено.</p>
+
+            <div class="search-empty">
+
+                <svg class="bi search-empty-icon">
+                    <use href="{% static 'images/icons/icons.svg' %}#search"/>
+                </svg>
+
+                <h3>Найдите любимые продукты</h3>
+
+                <p>
+                    Введите название товара для начала поиска.
+                </p>
+
+            </div>
+
         {% endif %}
-    {% else %}
-        <p>Введите запрос для поиска товаров</p>
-    {% endif %}
+
+    </div>
+
 {% endblock page_content %}

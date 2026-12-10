@@ -1,3 +1,4 @@
+
 {% extends 'eshop/base.html' %}
 {% load static %}
 
@@ -9,7 +10,6 @@
     {{ block.super }}
     <link rel="stylesheet" href="{% static 'eshop/css/pages/product_list.css' %}">
     <link rel="stylesheet" href="{% static 'eshop/css/includes/product_container.css' %}">
-    <link rel="stylesheet" href="{% static 'eshop/css/pages/index.css' %}">
 {% endblock styles %}
 
 {% block scripts %}
@@ -19,19 +19,25 @@
 
 {% block page_content %}
 
-    <div class="container-fluid py-3">
+    <div class="container-fluid py-3 catalog-page">
+
+        <!-- Кнопка возврата -->
 
         <a href="javascript:history.back()"
-            class="text-decoration-none">
+            class="catalog-back">
             <svg class="bi me-1" aria-hidden="true">
                 <use href="{% static 'images/icons/icons.svg' %}#arrow-left"/>
             </svg>
             Назад
         </a>
 
-        <h1 class="home-section-title my-4">
+        <!-- Название категории -->
+
+        <h1 class="catalog-section-title">
             {{ category }}
         </h1>
+
+        <!-- Товары категории -->
 
         {% if products %}
 
@@ -45,7 +51,10 @@
 
         {% else %}
 
-            <p>В этой категории пока нет товаров.</p>
+            <div class="catalog-empty">
+                <h3>В этой категории пока нет товаров</h3>
+                <p>Загляните к нам немного позже.</p>
+            </div>
 
         {% endif %}
 

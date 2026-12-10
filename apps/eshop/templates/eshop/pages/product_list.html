@@ -1,53 +1,59 @@
 {% extends "eshop/base.html" %}
-{% load static %} 
+{% load static %}
 
 {% block page_title %}
     {{ block.super }} | Все товары
 {% endblock page_title %}
 
 {% block styles %}
-    <link rel="stylesheet" href="{% static 'eshop/css/pages/base.css' %}">
+    {{ block.super }}
     <link rel="stylesheet" href="{% static 'eshop/css/pages/product_list.css' %}">
     <link rel="stylesheet" href="{% static 'eshop/css/includes/product_container.css' %}">
 {% endblock styles %}
 
 {% block scripts %}
-    <script src="{% static "eshop/js/favorites.js" %}" type="module" defer></script>
+    {{ block.super }}
+    <script src="{% static 'eshop/js/favorites.js' %}" type="module" defer></script>
 {% endblock scripts %}
 
 {% block page_content %}
 
-    {# Отображение товаров из базы данных #}
-    {% if products %}
-    
-        <!-- Все атрибуты должны быть внутри одной открывающей скобки <div ... > -->
-        <div class="products-grid" 
-            id="productsContainer" 
-            data-initial-offset="{{ products|length }}"
-            data-has-more="{% if has_more_products %}true{% else %}false{% endif %}"
-            data-batch-size="{{ products_per_batch }}"
-            data-load-more-url="{% url 'eshop:load_more_products' %}"
-            data-trigger-type="scroll"
-        >
-            {% for product in products %}
-            
-                <!-- Подключили единый квадратный шаблон карточки -->
-                {% include "eshop/includes/product_container.html" %}
-            {% endfor %}
-        </div>
+    <div class="container-fluid py-3">
 
-        
-        {% if has_more_products %}
-            <div id="loadingSpinner" class="text-center d-none">
-                <div class="spinner-border" role="status">
-                    <span class="visually-hidden">Загрузка...</span>
-                </div>
+        <!-- Отображение товаров -->
+        {% if products %}
+
+            <div class="products-grid"
+                id="productsContainer"
+                data-initial-offset="{{ products|length }}"
+                data-has-more="{% if has_more_products %}true{% else %}false{% endif %}"
+                data-batch-size="{{ products_per_batch }}"
+                data-load-more-url="{% url 'eshop:load_more_products' %}"
+                data-trigger-type="scroll">
+
+                {% for product in products %}
+                    {% include "eshop/includes/product_container.html" %}
+                {% endfor %}
+
             </div>
+
+            <!-- Индикатор загрузки товаров -->
+            {% if has_more_products %}
+                <div id="loadingSpinner" class="text-center d-none">
+                    <div class="spinner-border text-warning" role="status">
+                        <span class="visually-hidden">Загрузка...</span>
+                    </div>
+                </div>
+            {% endif %}
+
+        {% else %}
+
+            <p class="text-center py-5">
+                Товаров ещё нет. Загляните позже!
+            </p>
+
         {% endif %}
-    {% else %}
-        <p>Товаров еще нет. Загляните позже!</p>
-    {% endif %}
+
+    </div>
+
 {% endblock page_content %}
-
-
-

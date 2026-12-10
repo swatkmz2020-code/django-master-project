@@ -1,26 +1,57 @@
-/* Основной квадратный контейнер карточки */
+
+/* Основной контейнер карточки — Black & Gold */
+
 .product-container {
-    background-color: #1c524d;
-    color: white !important;
-    border: 1px solid #123531;
+    background: linear-gradient(
+        145deg,
+        #0d0d0d 0%,
+        #19150d 55%,
+        #2b210e 100%
+    );
+    color: #ffffff !important;
+    border: 1px solid #c99a32;
     padding: 10px;
-    border-radius: 8px;
-    
-    aspect-ratio: 1 / 1.3; /* Квадратная форма */
+    border-radius: 10px;
+
+    aspect-ratio: 1 / 1.3;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     box-sizing: border-box;
     overflow: hidden;
     position: relative;
+
+    box-shadow:
+        0 4px 12px rgba(0, 0, 0, 0.20),
+        inset 0 0 10px rgba(255, 193, 57, 0.05);
+
+    transition:
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        transform 0.25s ease;
 }
 
-/* Блок обертки изображения */
+
+/* Эффект при наведении */
+
+.product-container:hover {
+    border-color: #ffda75;
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.30),
+        0 0 12px rgba(255, 193, 57, 0.30);
+}
+
+
+/* Блок изображения товара */
+
 .product-image-wrapper {
     width: 100%;
-    height: 140px; /* Фиксированная высота, чтобы карточка сохраняла форму квадрата */
+    height: 140px;
     position: relative;
-    background-color: #ffffff; /* Белый фон для красивого отображения PNG картинок */
+    background-color: #ffffff;
+    border: 1px solid #d4af37;
     border-radius: 6px;
     overflow: hidden;
     display: flex;
@@ -28,7 +59,9 @@
     justify-content: center;
 }
 
-/* Стилизация самого изображения */
+
+/* Изображение товара */
+
 .product-card-img {
     display: block;
     width: 100%;
@@ -37,14 +70,16 @@
 }
 
 
-/* Заглушка, если изображения нет */
+/* Заглушка при отсутствии изображения */
+
 .product-img-placeholder {
     width: 100%;
     height: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: rgba(255, 255, 255, 0.3);
+    background-color: #19150d;
+    color: #d4af37;
 }
 
 .placeholder-icon {
@@ -52,7 +87,9 @@
     height: 40px;
 }
 
-/* Позиционирование бейджей поверх картинки */
+
+/* Позиционирование бейджей */
+
 .product-badges {
     position: absolute;
     top: 6px;
@@ -67,7 +104,9 @@
     padding: 4px 6px;
 }
 
-/* Контентная зона под картинкой */
+
+/* Контентная зона под изображением */
+
 .product-content-bottom {
     display: flex;
     flex-direction: column;
@@ -76,7 +115,9 @@
     overflow: hidden;
 }
 
+
 /* Название товара */
+
 .product-title-block {
     font-size: 0.95rem;
     line-height: 1.2;
@@ -87,30 +128,35 @@
 .product-container a.product-link {
     color: #ffffff !important;
     text-decoration: none !important;
+    transition: color 0.2s ease;
 }
 
 .product-container a.product-link:hover {
-    color: #ffeb3b !important;
+    color: #ffd166 !important;
 }
 
-/* Описание товара под названием */
+
+/* Описание товара */
+
 .product-description {
     font-size: 0.8rem;
-    color: #b0bec5;
+    color: #c4beb3;
     line-height: 1.3;
     margin: 0;
-    
+
     display: -webkit-box;
-    -webkit-line-clamp: 2; /* Ограничение описания строго в 2 строки */
+    -webkit-line-clamp: 2;
     line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
-/* Нижний подвал карточки */
+
+/* Нижняя часть карточки */
+
 .product-footer {
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: 1px solid rgba(212, 175, 55, 0.25);
     padding-top: 6px;
     margin-top: auto;
 }
@@ -121,15 +167,21 @@
     align-items: center;
 }
 
-/* Крупная желтая цена, как акцент */
+
+/* Золотая цена товара */
+
 .product-price {
     font-size: 1.2rem;
-    color: #ffeb3b !important;
+    color: #ffd166 !important;
     font-weight: bold;
     margin: 0;
+
+    text-shadow: 0 0 8px rgba(255, 193, 57, 0.15);
 }
 
+
 /* Блок избранного */
+
 .favorite-block {
     display: flex;
     align-items: center;
@@ -137,32 +189,87 @@
 }
 
 .favorite-block .btn {
-    color: #ffeb3b !important;
+    color: #ffd166 !important;
 }
 
 .favorites-count {
     font-size: 0.8rem;
-    color: rgba(255, 255, 255, 0.6);
+    color: #d6c9ad;
 }
 
-/* Неброская дата */
+
+/* Кнопка добавления в корзину */
+
+.product-container .add-to-cart-btn {
+    background: linear-gradient(
+        110deg,
+        #ffe9a0 0%,
+        #ffd166 45%,
+        #e5a623 100%
+    );
+
+    color: #171006 !important;
+    border: 1px solid #e9b949;
+    border-radius: 6px;
+    font-weight: 700;
+
+    box-shadow: 0 2px 8px rgba(255, 193, 57, 0.15);
+
+    transition:
+        background 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.product-container .add-to-cart-btn:hover {
+    background: linear-gradient(
+        110deg,
+        #fff2bd,
+        #ffda75,
+        #f4b52d
+    );
+
+    color: #000000 !important;
+    border-color: #ffe9a0;
+
+    box-shadow: 0 0 12px rgba(255, 193, 57, 0.45);
+}
+
+.product-container .add-to-cart-btn:active {
+    background: #d4a12b;
+    color: #000000 !important;
+}
+
+.product-container .add-to-cart-btn:focus-visible {
+    outline: 2px solid #ffe9a0;
+    outline-offset: 2px;
+}
+
+.product-container .add-to-cart-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+
+/* Дата публикации */
+
 .product-date {
     display: block;
     font-size: 0.65rem;
-    color: rgba(255, 255, 255, 0.4);
+    color: rgba(255, 255, 255, 0.5);
     margin-top: 2px;
 }
 
-/* Базовая сетка */
+
+/* Базовая сетка товаров */
+
 .products-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
     gap: 20px;
     padding: 20px 0;
 
-    /* Ограничение: максимум 5 карточек в ряд (5 колонок по 200px + 4 промежутка по 20px) */
+    /* Максимальная ширина сетки */
+
     max-width: calc((250px * 5) + (20px * 4));
-    margin: 0 auto; /* Центрируем сетку на странице поиска */
+    margin: 0 auto;
 }
-
-
