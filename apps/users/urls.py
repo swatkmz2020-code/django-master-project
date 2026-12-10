@@ -12,5 +12,6 @@ urlpatterns = [
     path('password-change/', views.CustomPasswordChangeView.as_view(), name='password_change'),
     path('password-change/done/', views.PasswordChangeDoneView.as_view(), name='password_change_done'),
     path('settings/', views.SettingsView.as_view(), name='settings'),
+    path('my-orders/', views.MyOrdersView.as_view(), name='my_orders'),
     path("<str:username>/", views.ProfileView.as_view(), name='profile'),
 ]

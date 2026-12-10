@@ -56,6 +56,17 @@
                             </a>
                         </li>
 
+                        <!-- Мои заказы -->
+                        <li>
+                            <a href="{% url 'users:my_orders' %}"
+                                class="{% if request.resolver_match.url_name == 'my_orders' %}active{% endif %}">
+                                <svg class="bi me-2" aria-hidden="true">
+                                    <use href="{% static 'images/icons/icons.svg' %}#cart"/>
+                                </svg>
+                                Мои заказы
+                            </a>
+                        </li>
+                        
                         <!-- Настройки -->
                         <li>
                             <a href="{% url 'users:settings' %}"

@@ -1,0 +1,129 @@
+{% extends "users/layouts/profile_base.html" %}
+{% load static %}
+
+{% block page_title %}
+    Gastronom | Мои заказы
+{% endblock page_title %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'users/css/pages/my_orders.css' %}">
+{% endblock styles %}
+
+{% block profile_page_content %}
+
+    <div class="orders-page">
+
+        {% if orders %}
+
+            <div class="orders-list">
+
+                {% for order in orders %}
+
+                    <div class="order-card">
+
+                        <!-- Заголовок заказа -->
+                        <div class="order-header">
+
+                            <h3 class="order-number">
+                                Заказ №{{ order.number }}
+                            </h3>
+
+                            <span class="order-status status-{{ order.status }}">
+                                {{ order.get_status_display }}
+                            </span>
+
+                        </div>
+
+                        <!-- Дата оформления -->
+                        <div class="order-date">
+                            Дата оформления:
+                            {{ order.created_at|date:"d.m.Y H:i" }}
+                        </div>
+
+                        <!-- Состав заказа -->
+                        <div class="order-items">
+
+                            {% for item in order.items.all %}
+
+                                <div class="order-item">
+
+                                    <div class="order-item-info">
+
+                                        <div class="order-item-title">
+                                            {{ item.product_title }}
+                                        </div>
+
+                                        <div class="order-item-quantity">
+                                            {{ item.quantity }} шт.
+                                            × {{ item.price }} ₽
+                                        </div>
+
+                                    </div>
+
+                                    <div class="order-item-price">
+                                        {{ item.total_price }} ₽
+                                    </div>
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                        <!-- Итоговая стоимость -->
+                        <div class="order-footer">
+
+                            <span class="order-total-label">
+                                Итого:
+                            </span>
+
+                            <strong class="order-total-price">
+                                {{ order.total_price }} ₽
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            {% if is_paginated %}
+
+                <div class="orders-pagination">
+                    {% include "eshop/includes/pagination.html" %}
+                </div>
+
+            {% endif %}
+
+        {% else %}
+
+            <!-- Если заказов пока нет -->
+            <div class="orders-empty">
+
+                <svg class="bi orders-empty-icon" aria-hidden="true">
+                    <use href="{% static 'images/icons/icons.svg' %}#cart"/>
+                </svg>
+
+                <h3>У вас пока нет заказов</h3>
+
+                <p>
+                    Выберите любимые продукты и оформите
+                    свой первый заказ.
+                </p>
+
+                <a
+                    href="{% url 'eshop:product_list' %}"
+                    class="btn orders-catalog-btn">
+                    Перейти в каталог
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+{% endblock profile_page_content %}

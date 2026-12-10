@@ -302,3 +302,15 @@
         padding: 30px 15px;
     }
 }
+
+/* Цвет активного пункта бокового меню */
+
+.profile-sidebar .profile-nav a.active,
+.profile-sidebar .profile-nav a.active:hover {
+    color: #171006 !important;
+    font-weight: 700;
+}
+
+.profile-sidebar .profile-nav a.active .bi {
+    color: #171006 !important;
+}

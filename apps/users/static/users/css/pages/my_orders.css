@@ -1,0 +1,291 @@
+/* ========================================
+   МОИ ЗАКАЗЫ — BLACK & GOLD
+======================================== */
+
+.orders-page {
+    --orders-gold: #ffd166;
+    --orders-gold-light: #ffe9a0;
+    --orders-border: #c99a32;
+    --orders-white: #f5f1e8;
+    --orders-muted: #b8ad98;
+    --orders-dark: #171006;
+
+    width: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+
+/* Список заказов */
+
+.orders-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Карточка заказа */
+
+.order-card {
+    background: linear-gradient(
+        135deg,
+        #0d0d0d,
+        #19150d,
+        #2b210e
+    );
+
+    color: var(--orders-white);
+    border: 1px solid var(--orders-border);
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Заголовок заказа */
+
+.order-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.order-card .order-number {
+    color: var(--orders-gold);
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0;
+}
+
+/* Статус заказа */
+
+.order-status {
+    display: inline-block;
+    color: var(--orders-gold);
+    background: rgba(255, 209, 102, 0.08);
+    border: 1px solid var(--orders-border);
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* Выполненный заказ */
+
+.order-status.status-completed {
+    background: var(--orders-gold);
+    color: var(--orders-dark);
+}
+
+/* Отменённый заказ */
+
+.order-status.status-cancelled {
+    color: var(--orders-muted);
+    border-color: #65502c;
+    background: #242424;
+}
+
+/* Дата оформления */
+
+.order-date {
+    color: var(--orders-muted);
+    font-size: 14px;
+    margin-bottom: 16px;
+}
+
+/* Состав заказа */
+
+.order-items {
+    border-top: 1px solid #65502c;
+    border-bottom: 1px solid #65502c;
+    padding: 5px 0;
+}
+
+.order-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 14px 0;
+}
+
+.order-item + .order-item {
+    border-top: 1px solid #65502c;
+}
+
+.order-item-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.order-item-title {
+    color: var(--orders-white);
+    font-size: 16px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.order-item-quantity {
+    color: var(--orders-muted);
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+.order-item-price {
+    color: var(--orders-gold);
+    font-size: 17px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Итоговая стоимость */
+
+.order-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding-top: 18px;
+}
+
+.order-total-label {
+    color: var(--orders-white);
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.order-total-price {
+    color: var(--orders-gold);
+    font-size: 26px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* Пустая история заказов */
+
+.orders-empty {
+    background: linear-gradient(
+        135deg,
+        #0d0d0d,
+        #19150d,
+        #2b210e
+    );
+
+    border: 1px solid var(--orders-border);
+    border-radius: 14px;
+    padding: 50px 20px;
+    text-align: center;
+    color: var(--orders-white);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.orders-empty .orders-empty-icon {
+    width: 65px;
+    height: 65px;
+    color: var(--orders-gold);
+    margin-bottom: 20px;
+}
+
+.orders-empty h3 {
+    color: var(--orders-gold);
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.orders-empty p {
+    color: var(--orders-white);
+    font-size: 16px;
+    margin-bottom: 25px;
+}
+
+/* Кнопка перехода в каталог */
+
+.orders-catalog-btn {
+    background: linear-gradient(
+        135deg,
+        #ffe9a0,
+        #ffd166,
+        #e5a623
+    );
+
+    color: var(--orders-dark);
+    border: 1px solid var(--orders-border);
+    border-radius: 8px;
+    padding: 10px 24px;
+    font-weight: 700;
+}
+
+.orders-catalog-btn:hover {
+    background: var(--orders-gold-light);
+    color: var(--orders-dark);
+    border-color: var(--orders-gold);
+}
+
+/* Пагинация */
+
+.orders-pagination {
+    display: flex;
+    justify-content: center;
+    margin-top: 25px;
+}
+
+.orders-pagination .pagination {
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.orders-pagination .page-link {
+    background: #19150d;
+    color: var(--orders-gold);
+    border: 1px solid var(--orders-border);
+    border-radius: 6px;
+}
+
+.orders-pagination .page-link:hover,
+.orders-pagination .page-item.active .page-link {
+    background: var(--orders-gold);
+    color: var(--orders-dark);
+    border-color: var(--orders-gold);
+}
+
+.orders-pagination .page-item.disabled .page-link {
+    background: #242424;
+    color: var(--orders-muted);
+    border-color: #65502c;
+}
+
+/* Мобильная адаптация */
+
+@media (max-width: 768px) {
+
+    .order-card {
+        padding: 15px;
+    }
+
+    .order-card .order-number {
+        font-size: 18px;
+    }
+
+    .order-item-title {
+        font-size: 14px;
+    }
+
+    .order-item-price {
+        font-size: 15px;
+    }
+
+    .order-total-price {
+        font-size: 22px;
+    }
+
+    .orders-empty {
+        padding: 30px 15px;
+    }
+
+    .orders-empty .orders-empty-icon {
+        width: 50px;
+        height: 50px;
+    }
+}
