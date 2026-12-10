@@ -1,3 +1,5 @@
+from django.contrib.auth.mixins import LoginRequiredMixin
+from eshop.models import Order
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
@@ -88,6 +90,22 @@ class PasswordChangeDoneView(TemplateView):
 class SettingsView(TemplateView):
     """Страница настроек профиля"""
     template_name = 'users/pages/settings.html'
+
+
+class MyOrdersView(LoginRequiredMixin, ListView):
+    """История заказов покупателя."""
+
+    template_name = 'users/pages/my_orders.html'
+    context_object_name = 'orders'
+    paginate_by = 10
+
+    def get_queryset(self):
+        return (
+            Order.objects
+            .filter(user=self.request.user)
+            .prefetch_related('items')
+            .order_by('-created_at')
+        )
 
 
 
