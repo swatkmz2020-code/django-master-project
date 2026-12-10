@@ -213,3 +213,114 @@ class CartItem(models.Model):
     def total_price(self):
         return self.product.price * self.quantity
 
+
+class Order(models.Model):
+
+    STATUS_CHOICES = (
+        ('new', 'Новый'),
+        ('confirmed', 'Подтверждён'),
+        ('processing', 'В обработке'),
+        ('ready', 'Готов к выдаче'),
+        ('completed', 'Выполнен'),
+        ('cancelled', 'Отменён'),
+    )
+
+    user = models.ForeignKey(
+        User,
+        on_delete=models.PROTECT,
+        related_name='orders',
+        verbose_name='Покупатель'
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='new',
+        verbose_name='Статус заказа'
+    )
+
+    total_price = models.DecimalField(
+        max_digits=14,
+        decimal_places=2,
+        default=Decimal('0.00'),
+        verbose_name='Сумма заказа'
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name='Дата оформления'
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True,
+        verbose_name='Дата обновления'
+    )
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Заказ'
+        verbose_name_plural = 'Заказы'
+
+    @property
+    def number(self):
+        return f'{self.pk:06d}' if self.pk else '—'
+
+    def __str__(self):
+        return f'Заказ №{self.number}'
+
+
+
+class OrderItem(models.Model):
+
+    order = models.ForeignKey(
+        Order,
+        on_delete=models.CASCADE,
+        related_name='items',
+        verbose_name='Заказ'
+    )
+
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        verbose_name='Товар'
+    )
+
+    product_title = models.CharField(
+        max_length=200,
+        verbose_name='Название товара'
+    )
+
+    price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        verbose_name='Цена за единицу'
+    )
+
+    quantity = models.PositiveIntegerField(
+        default=1,
+        verbose_name='Количество'
+    )
+
+    class Meta:
+        verbose_name = 'Позиция заказа'
+        verbose_name_plural = 'Позиции заказа'
+
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(quantity__gte=1),
+                name='order_item_quantity_gte_1'
+            ),
+            models.CheckConstraint(
+                condition=models.Q(price__gte=0),
+                name='order_item_price_gte_0'
+            ),
+        ]
+
+    @property
+    def total_price(self):
+        return self.price * self.quantity
+
+    def __str__(self):
+        return f'{self.product_title} ({self.quantity} шт.)'
