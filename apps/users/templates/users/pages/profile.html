@@ -1,50 +1,81 @@
+
 {% extends "users/layouts/profile_base.html" %}
 {% load static %}
 
 {% block page_title %}
-    {{ block.super }} | Профиль
+    {{ block.super }}
 {% endblock page_title %}
 
 {% block styles %}
     {{ block.super }}
     <link rel="stylesheet" href="{% static 'users/css/pages/profile.css' %}">
-    <link rel="stylesheet" href="{% static 'eshop/css/pages/product_list.css' %}"> 
+    <link rel="stylesheet" href="{% static 'eshop/css/pages/product_list.css' %}">
     <link rel="stylesheet" href="{% static 'eshop/css/includes/product_container.css' %}">
 {% endblock styles %}
 
-
 {% block scripts %}
-    <script src="{% static "eshop/js/favorites.js" %}" type="module" defer></script>
+    {{ block.super }}
+    <script src="{% static 'eshop/js/favorites.js' %}" type="module" defer></script>
 {% endblock scripts %}
 
-
 {% block profile_page_content %}
+
+    <!-- Заголовок профиля -->
+
     {% if user == request.user %}
-        <h1 class="text-center">Мой профиль</h1>
+        <h1 class="text-center mb-4">Мой профиль</h1>
     {% else %}
-        <h1 class="text-center">Профиль пользователя {{ user }}</h1>
+        <h1 class="text-center mb-4">
+            Профиль пользователя {{ user }}
+        </h1>
     {% endif %}
-    
-    <div class="products-grid">
-        {% for product in products %}
-            {% if user == request.user or product.status != 'draft' %}
-                {% include "eshop/includes/product_container.html" %}
+
+    <!-- Товары пользователя -->
+
+    {% if products %}
+
+        <div class="products-grid">
+
+            {% for product in products %}
+
+                {% if user == request.user or product.status != 'draft' %}
+                    {% include "eshop/includes/product_container.html" %}
+                {% endif %}
+
+            {% endfor %}
+
+        </div>
+
+        {% include "eshop/includes/pagination.html" %}
+
+    {% else %}
+
+        <!-- Пустой профиль -->
+
+        <div class="empty-state profile-empty">
+
+            <svg class="bi profile-empty-icon" aria-hidden="true">
+                <use href="{% static 'images/icons/icons.svg' %}#grid"/>
+            </svg>
+
+            <h3>Пока нет товаров</h3>
+
+            {% if user == request.user %}
+                <p>Здесь будут отображаться ваши товары.</p>
+            {% else %}
+                <p>У этого пользователя пока нет товаров.</p>
             {% endif %}
-        {% empty %}
-            <p>У этого пользователя пока нет товаров.</p>
-        {% endfor %}
-    </div>
 
-    {% include "eshop/includes/pagination.html" %}
+        </div>
 
-<script>
-    window.addEventListener('pageshow', function (event) {
-        // Если тип навигации равен 2 (это переход по кнопке НАЗАД/ВПЕРЕД)
-        // или если страница была восстановлена из кэша (persisted)
-        if (event.persisted || performance.navigation.type === 2) {
-            window.location.reload();
-        }
-    });
-</script>
+    {% endif %}
+
+    <script>
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted || performance.navigation.type === 2) {
+                window.location.reload();
+            }
+        });
+    </script>
 
 {% endblock profile_page_content %}

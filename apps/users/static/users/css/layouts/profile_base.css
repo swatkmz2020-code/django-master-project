@@ -1,242 +1,304 @@
+
+/* Личный кабинет Gastronom — Black & Gold */
+
 .profile-container {
+    --profile-gold: #ffd166;
+    --profile-gold-light: #ffe9a0;
+    --profile-border: #c99a32;
+    --profile-dark: #141414;
+    --profile-white: #f5f1e8;
+    --profile-muted: #b8ad98;
+
     display: flex;
+    align-items: flex-start;
     gap: 30px;
     max-width: 1200px;
     margin: 0 auto;
     padding: 20px;
-    }
+}
 
-    /* Боковое меню */
-    .profile-sidebar {
+
+/* Боковое меню */
+
+.profile-sidebar {
     width: 300px;
     flex-shrink: 0;
-    background: #f8f9fa;
+    background: linear-gradient(
+        145deg,
+        #0d0d0d,
+        #19150d,
+        #2b210e
+    );
+    color: var(--profile-white);
+    border: 1px solid var(--profile-border);
     border-radius: 12px;
     padding: 25px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-    }
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
 
-    .user-info {
+
+/* Информация о пользователе */
+
+.user-info {
     text-align: center;
     margin-bottom: 30px;
     padding-bottom: 20px;
-    border-bottom: 1px solid #e9ecef;
-    }
+    border-bottom: 1px solid #65502c;
+}
 
-    .avatar {
+
+/* Аватар пользователя */
+
+.avatar {
     width: 80px;
     height: 80px;
     border-radius: 50%;
     margin: 0 auto 15px;
     overflow: hidden;
-    background: #007bff;
-    }
+    background: linear-gradient(
+        145deg,
+        #ffe9a0,
+        #ffd166,
+        #e5a623
+    );
+    border: 2px solid var(--profile-border);
+    box-shadow: 0 3px 12px rgba(201, 154, 50, 0.25);
+}
 
-    .avatar img {
+.avatar img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    }
+}
 
-    .avatar-placeholder {
+.avatar-placeholder {
     width: 100%;
     height: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: white;
+    color: var(--profile-dark);
     font-size: 2rem;
-    font-weight: bold;
-    }
+    font-weight: 700;
+}
 
-    .user-info h3 {
+
+/* Имя и электронная почта */
+
+.user-info h3 {
     margin: 0 0 5px;
-    color: #333;
+    color: var(--profile-gold);
     font-size: 1.3rem;
-    }
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
 
-    .user-email {
+.user-email {
     margin: 0;
-    color: #6c757d;
+    color: var(--profile-white);
     font-size: 0.9rem;
-    }
+    overflow-wrap: anywhere;
+}
 
-    /* Навигация */
-    .profile-nav ul {
+
+/* Навигация личного кабинета */
+
+.profile-nav ul {
     list-style: none;
     padding: 0;
     margin: 0;
-    }
+}
 
-    .profile-nav li {
+.profile-nav li {
     margin-bottom: 8px;
-    }
+}
 
-    .profile-nav a {
-    display: block;
+.profile-nav a,
+.profile-nav .nav-link-button,
+.profile-nav .logout-button {
+    display: flex;
+    align-items: center;
+    width: 100%;
     padding: 12px 15px;
     text-decoration: none;
-    color: #495057;
+    color: var(--profile-white);
+    background: transparent;
+    border: 1px solid transparent;
     border-radius: 8px;
-    transition: all 0.3s ease;
     font-weight: 500;
-    }
+    font-family: inherit;
+    font-size: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
 
-    .profile-nav a:hover {
-    background: #e9ecef;
-    color: #007bff;
-    transform: translateX(5px);
-    }
 
-    .profile-nav a.active {
-    background: #007bff;
-    color: white;
-    }
+/* Иконки меню */
 
-    .profile-nav .coming-soon {
+.profile-nav .bi {
+    color: var(--profile-gold);
+}
+
+
+/* Наведение на пункты меню */
+
+.profile-nav a:hover,
+.profile-nav .nav-link-button:hover,
+.profile-nav .logout-button:hover {
+    background: rgba(255, 209, 102, 0.1);
+    color: var(--profile-gold);
+    border-color: var(--profile-border);
+    transform: translateX(3px);
+}
+
+
+/* Активный пункт меню */
+
+.profile-nav a.active {
+    background: linear-gradient(
+        145deg,
+        #ffe9a0,
+        #ffd166,
+        #e5a623
+    );
+    color: var(--profile-dark);
+    border-color: var(--profile-border);
+    font-weight: 700;
+}
+
+.profile-nav a.active .bi {
+    color: var(--profile-dark);
+}
+
+
+/* Недоступные пункты меню */
+
+.profile-nav .coming-soon {
     opacity: 0.6;
     cursor: not-allowed;
-    }
+}
 
-    .profile-nav .logout-link {
-    color: #dc3545;
-    border-top: 1px solid #e9ecef;
+
+/* Выход из личного кабинета */
+
+.logout-form,
+.nav-link-form {
+    margin: 0;
+    padding: 0;
+}
+
+.profile-nav .logout-link,
+.logout-item {
+    border-top: 1px solid #65502c;
     margin-top: 15px;
     padding-top: 15px;
-    }
+}
 
-    .profile-nav .logout-link:hover {
-    background: #f8d7da;
-    color: #dc3545;
-    }
 
-    /* Основной контент */
-    .profile-content {
+/* Основной контент */
+
+.profile-content {
     flex: 1;
     min-width: 0;
-    }
+}
 
-    /* Адаптивность */
-    @media (max-width: 768px) {
+.profile-content h1 {
+    color: #8a6015;
+    font-weight: 700;
+}
+
+
+/* Заголовок профиля */
+
+.profile-header {
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--profile-border);
+}
+
+.profile-header h1 {
+    margin: 0 0 5px;
+    color: #8a6015;
+}
+
+
+/* Секция публикаций */
+
+.posts-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.post-item {
+    background: linear-gradient(
+        145deg,
+        #0d0d0d,
+        #19150d,
+        #2b210e
+    );
+    color: var(--profile-white);
+    border: 1px solid var(--profile-border);
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+}
+
+
+/* Состояние пустой страницы */
+
+.empty-state {
+    background: linear-gradient(
+        145deg,
+        #0d0d0d,
+        #19150d,
+        #2b210e
+    );
+    border: 1px solid var(--profile-border);
+    border-radius: 12px;
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--profile-white);
+}
+
+.empty-state h3 {
+    margin-bottom: 15px;
+    color: var(--profile-gold);
+    font-weight: 700;
+}
+
+.empty-state p {
+    margin-bottom: 0;
+    color: var(--profile-white);
+    font-size: 1.1rem;
+}
+
+
+/* Мобильная адаптация */
+
+@media (max-width: 768px) {
+
     .profile-container {
         flex-direction: column;
         gap: 20px;
+        padding: 15px;
     }
 
     .profile-sidebar {
         width: 100%;
-    }
-    }
-
-
-
-
-    /* Заголовок профиля */
-    .profile-header {
-    margin-bottom: 30px;
-    padding-bottom: 20px;
-    border-bottom: 1px solid #e9ecef;
+        padding: 20px;
     }
 
-    .profile-header h1 {
-    margin: 0 0 5px;
-    color: #333;
+    .profile-content {
+        width: 100%;
     }
 
-    /* Секция постов */
-    .posts-section {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
+    .profile-content h1 {
+        font-size: 26px;
     }
 
-    .post-item {
-    background: white;
-    border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    overflow: hidden;
-    }
-
-    /* Состояние пустой страницы */
     .empty-state {
-    text-align: center;
-    padding: 60px 20px;
-    color: #6c757d;
+        padding: 30px 15px;
     }
-
-    .empty-state h3 {
-    margin-bottom: 15px;
-    color: #495057;
-    }
-
-    .empty-state p {
-    margin-bottom: 25px;
-    font-size: 1.1rem;
-    }
-
-
-
-    /* Стили для формы выхода */
-    .logout-form {
-    margin: 0;
-    padding: 0;
-    }
-
-    .logout-button {
-    display: block;
-    width: 100%;
-    padding: 12px 15px;
-    text-decoration: none;
-    color: #dc3545;
-    border-radius: 8px;
-    transition: all 0.3s ease;
-    font-weight: 500;
-    background: none;
-    border: none;
-    text-align: left;
-    cursor: pointer;
-    font-family: inherit;
-    font-size: inherit;
-    }
-
-    .logout-button:hover {
-    background: #f8d7da;
-    color: #dc3545;
-    transform: translateX(5px);
-    }
-
-    /* Или если используете второй вариант */
-    .nav-link-form {
-    margin: 0;
-    padding: 0;
-    }
-
-    .nav-link-button {
-    display: block;
-    width: 100%;
-    padding: 12px 15px;
-    text-decoration: none;
-    color: #495057;
-    border-radius: 8px;
-    transition: all 0.3s ease;
-    font-weight: 500;
-    background: none;
-    border: none;
-    text-align: left;
-    cursor: pointer;
-    font-family: inherit;
-    font-size: inherit;
-    }
-
-    .nav-link-button:hover {
-    background: #e9ecef;
-    color: #007bff;
-    transform: translateX(5px);
-    }
-
-    /* Для активного состояния, если нужно */
-    .logout-item {
-    border-top: 1px solid #e9ecef;
-    margin-top: 15px;
-    padding-top: 15px;
-    }
+}

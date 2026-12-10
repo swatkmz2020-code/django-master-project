@@ -1,1 +1,31 @@
 
+/* Пустой профиль — Black & Gold */
+
+.profile-empty {
+    width: 100%;
+    margin-top: 25px;
+    padding: 50px 25px;
+}
+
+.profile-empty-icon {
+    display: block;
+    width: 60px;
+    height: 60px;
+    color: #ffd166;
+    fill: currentColor;
+    margin: 0 auto 20px;
+}
+
+.profile-empty h3 {
+    color: #ffd166;
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+.profile-empty p {
+    color: #f5f1e8;
+    font-size: 16px;
+    margin-bottom: 0;
+}
+
