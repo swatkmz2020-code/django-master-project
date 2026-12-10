@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import F, Q
 from django.db.models import Count, Exists, OuterRef, Value, BooleanField
+from django.db import transaction
 from django.http import JsonResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
@@ -16,9 +17,17 @@ from django.views.generic import (
     TemplateView,
     UpdateView
 )
-
 from eshop.forms import ProductForm
-from eshop.models import Cart, CartItem, Category, Comment, Product, Tag
+from eshop.models import (
+    Cart,
+    CartItem,
+    Category,
+    Comment,
+    Order,
+    OrderItem,
+    Product,
+    Tag,
+)
 
 
 class HomePageView(TemplateView):
@@ -568,3 +577,78 @@ def cart_remove_view(request, product_id):
     cart = get_object_or_404(Cart, user=request.user)
     CartItem.objects.filter(cart=cart, product=product).delete()
     return get_cart_json_response(cart, None)
+
+@login_required
+@require_POST
+def checkout(request):
+
+    with transaction.atomic():
+
+        cart = Cart.objects.select_for_update().filter(
+            user=request.user
+        ).first()
+
+        if not cart:
+            messages.warning(request, 'Ваша корзина пуста.')
+            return redirect('eshop:cart_detail')
+
+        cart_items = list(
+            CartItem.objects.select_for_update()
+            .filter(cart=cart)
+            .select_related('product')
+        )
+
+        if not cart_items:
+            messages.warning(request, 'Ваша корзина пуста.')
+            return redirect('eshop:cart_detail')
+
+        # Проверяем доступность товаров
+        for item in cart_items:
+            if (
+                item.product.status != 'published'
+                or item.quantity < 1
+                or item.product.price < 0
+            ):
+                messages.error(
+                    request,
+                    f'Товар «{item.product.title}» недоступен для заказа.'
+                )
+                return redirect('eshop:cart_detail')
+
+        # Рассчитываем общую стоимость заказа
+        total_price = sum(
+            item.product.price * item.quantity
+            for item in cart_items
+        )
+
+        # Создаём заказ
+        order = Order.objects.create(
+            user=request.user,
+            status='new',
+            total_price=total_price
+        )
+
+        # Сохраняем позиции заказа
+        OrderItem.objects.bulk_create([
+            OrderItem(
+                order=order,
+                product=item.product,
+                product_title=item.product.title,
+                price=item.product.price,
+                quantity=item.quantity
+            )
+            for item in cart_items
+        ])
+
+        # Удаляем оформленные позиции из корзины
+        CartItem.objects.filter(
+            cart=cart,
+            pk__in=[item.pk for item in cart_items]
+        ).delete()
+
+        messages.success(
+            request,
+            f'Заказ №{order.number} успешно оформлен!'
+        )
+
+    return redirect('eshop:cart_detail')

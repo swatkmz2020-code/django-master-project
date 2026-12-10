@@ -1,67 +1,211 @@
 {% extends "eshop/base.html" %}
 {% load static %}
 
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'eshop/css/pages/cart_detail.css' %}">
+{% endblock styles %}
+
+{% block page_title %}
+    Gastronom | Корзина
+{% endblock page_title %}
+
 {% block page_content %}
-<div class="container mt-4">
-    <h2 class="mb-4">Ваша корзина</h2>
+    <div class="container py-4 cart-page">
 
-    {% if cart.items.all %}
-        <div id="cart-content">
-            <div class="table-responsive">
-                <table class="table align-middle">
-                    <thead>
-                        <tr>
-                            <th>Товар</th>
-                            <th>Цена</th>
-                            <th>Количество</th>
-                            <th>Сумма</th>
-                            <th>Действие</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for item in cart.items.all %}
-                        <tr data-product-id="{{ item.product.id }}">
-                            <td><a href="{{ item.product.get_absolute_url }}">{{ item.product.title }}</a></td>
-                            <td>{{ item.product.price }} ₽</td>
-                            <td>
-                                <div class="d-flex align-items-center gap-2">
-                                    <button type="button" 
-                                            class="btn btn-sm btn-outline-secondary js-cart-action" 
-                                            data-url="{% url 'eshop:cart_decrease' item.product.id %}">−</button>
+        <!-- Заголовок корзины -->
+        <h2 class="cart-title">
+            <svg class="bi me-2">
+                <use href="{% static 'images/icons/icons.svg' %}#cart"/>
+            </svg>
+            Ваша корзина
+        </h2>
 
-                                    <span class="fw-bold px-1 js-item-quantity">{{ item.quantity }} шт.</span>
+        {% if cart.items.all %}
 
-                                    <button type="button" 
-                                            class="btn btn-sm btn-outline-secondary js-cart-action" 
-                                            data-url="{% url 'eshop:cart_increase' item.product.id %}">+</button>
-                                </div>
-                            </td>
-                            <td><strong><span class="js-item-total">{{ item.total_price }}</span> ₽</strong></td>
-                            <td>
-                                <button type="button" 
-                                        class="btn btn-sm btn-outline-danger js-cart-action" 
-                                        data-url="{% url 'eshop:cart_remove' item.product.id %}">Удалить</button>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+            <div id="cart-content">
+                <div class="row g-4">
+
+                    <!-- Товары в корзине -->
+                    <div class="col-lg-8">
+                        <div class="cart-card">
+
+                            <h5 class="cart-section-title mb-3">
+                                Товары в корзине
+                            </h5>
+
+                            <div class="table-responsive">
+                                <table class="table align-middle cart-table">
+                                    <tbody>
+
+                                        {% for item in cart.items.all %}
+
+                                            <tr data-product-id="{{ item.product.id }}">
+
+                                                <!-- Фотография товара -->
+                                                <td class="cart-image-cell">
+                                                    <a href="{{ item.product.get_absolute_url }}">
+
+                                                        {% if item.product.image %}
+                                                            <img
+                                                                src="{{ item.product.image.url }}"
+                                                                alt="{{ item.product.title }}"
+                                                                class="cart-product-image"
+                                                            >
+                                                        {% else %}
+                                                            <img
+                                                                src="{% static 'images/icons/image.svg' %}"
+                                                                alt="Нет изображения"
+                                                                class="cart-product-image"
+                                                            >
+                                                        {% endif %}
+
+                                                    </a>
+                                                </td>
+
+                                                <!-- Информация о товаре -->
+                                                <td>
+                                                    <a
+                                                        href="{{ item.product.get_absolute_url }}"
+                                                        class="cart-product-title">
+                                                        {{ item.product.title }}
+                                                    </a>
+
+                                                    <div class="cart-unit-price">
+                                                        {{ item.product.price }} ₽ за шт.
+                                                    </div>
+
+                                                    <!-- Управление количеством -->
+                                                    <div class="cart-quantity-controls">
+
+                                                        <button
+                                                            type="button"
+                                                            class="btn cart-quantity-btn js-cart-action"
+                                                            data-url="{% url 'eshop:cart_decrease' item.product.id %}"
+                                                            aria-label="Уменьшить количество">
+                                                            −
+                                                        </button>
+
+                                                        <span class="js-item-quantity">
+                                                            {{ item.quantity }} шт.
+                                                        </span>
+
+                                                        <button
+                                                            type="button"
+                                                            class="btn cart-quantity-btn js-cart-action"
+                                                            data-url="{% url 'eshop:cart_increase' item.product.id %}"
+                                                            aria-label="Увеличить количество">
+                                                            +
+                                                        </button>
+
+                                                        <!-- Удаление товара -->
+                                                        <button
+                                                            type="button"
+                                                            class="btn btn-outline-danger cart-remove-btn js-cart-action"
+                                                            data-url="{% url 'eshop:cart_remove' item.product.id %}"
+                                                            title="Удалить товар"
+                                                            aria-label="Удалить товар">
+                                                            <svg class="bi">
+                                                                <use href="{% static 'images/icons/icons.svg' %}#trash"/>
+                                                            </svg>
+                                                        </button>
+
+                                                    </div>
+                                                </td>
+
+                                                <!-- Стоимость позиции -->
+                                                <td class="text-end">
+                                                    <strong class="cart-item-price">
+                                                        <span class="js-item-total">{{ item.total_price }}</span> ₽
+                                                    </strong>
+                                                </td>
+
+                                            </tr>
+
+                                        {% endfor %}
+
+                                    </tbody>
+                                </table>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Итоговая стоимость заказа -->
+                    <div class="col-lg-4">
+                        <div class="cart-card cart-summary">
+
+                            <h5 class="cart-section-title">
+                                Ваш заказ
+                            </h5>
+
+                            <hr>
+
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+
+                                <span class="cart-total-label">
+                                    Итого:
+                                </span>
+
+                                <span class="cart-total">
+                                    <span id="cart-total-price">{{ cart.total_price }}</span> ₽
+                                </span>
+
+                            </div>
+
+                            <!-- Оформление заказа -->
+                            <form method="POST" action="{% url 'eshop:checkout' %}">
+                                {% csrf_token %}
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-primary cart-checkout-btn">
+                                    Оформить заказ
+                                </button>
+                            </form>
+
+                            <!-- Возврат в каталог -->
+                            <a
+                                href="{% url 'eshop:product_list' %}"
+                                class="btn btn-outline-secondary cart-continue-btn">
+                                Продолжить покупки
+                            </a>
+
+                        </div>
+                    </div>
+
+                </div>
             </div>
 
-            <div class="text-end mt-3">
-                <h4>Итого: <span id="cart-total-price">{{ cart.total_price }}</span> ₽</h4>
-            </div>
+        {% endif %}
+
+        <!-- Единый блок пустой корзины -->
+        <div
+            id="empty-cart-message"
+            class="cart-empty{% if cart.items.all %} d-none{% endif %}">
+
+            <svg class="bi cart-empty-icon">
+                <use href="{% static 'images/icons/icons.svg' %}#cart"/>
+            </svg>
+
+            <h3 class="cart-empty-title">
+                Ваша корзина пока пуста
+            </h3>
+
+            <p class="cart-empty-text">
+                Добавьте любимые продукты из нашего каталога.
+            </p>
+
+            <a
+                href="{% url 'eshop:product_list' %}"
+                class="btn btn-primary px-4 py-2">
+                Перейти к покупкам
+            </a>
+
         </div>
 
-        <div id="empty-cart-message" class="alert alert-info d-none">
-            Ваша корзина пока пуста. <a href="{% url 'eshop:product_list' %}">Перейти к товарам</a>.
-        </div>
-    {% else %}
-        <div class="alert alert-info">
-            Ваша корзина пока пуста. <a href="{% url 'eshop:product_list' %}">Перейти к товарам</a>.
-        </div>
-    {% endif %}
-</div>
-{% endblock %}
+    </div>
+{% endblock page_content %}
+
 
 

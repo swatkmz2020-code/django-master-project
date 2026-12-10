@@ -1,0 +1,729 @@
+/* Основные цвета корзины — Gastronom Premium */
+
+.cart-page {
+    --cart-primary: #194d47;
+    --cart-secondary: #08251e;
+    --cart-background: #f8f7f4;
+    --cart-gold: #ffcf55;
+    --cart-gold-light: #ffe69a;
+    --cart-bronze: #e6b84a;
+    --cart-dark: #0d0d0d;
+    --cart-red: #a51c30;
+    --cart-text: #ffffff;
+    --cart-muted: #c5d2cc;
+    --cart-border: #526b55;
+}
+
+
+/* Заголовки */
+
+.cart-title {
+    color: var(--cart-primary);
+    font-size: 30px;
+    font-weight: 700;
+    margin-bottom: 25px;
+}
+
+.cart-section-title {
+    color: var(--cart-gold);
+    font-size: 20px;
+    font-weight: 700;
+}
+
+
+/* Карточки корзины */
+
+.cart-card {
+    background: linear-gradient(
+        135deg,
+        #102f29 0%,
+        #194d47 100%
+    );
+    color: var(--cart-text);
+    border: 1px solid var(--cart-bronze);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.15);
+}
+
+
+/* Таблица товаров */
+
+.cart-table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--cart-text);
+    --bs-table-border-color: var(--cart-border);
+
+    margin-bottom: 0;
+}
+
+.cart-table td {
+    padding: 18px 10px;
+    vertical-align: middle;
+}
+
+.cart-table tr:last-child td {
+    border-bottom: none;
+}
+
+
+/* Изображение товара */
+
+.cart-image-cell {
+    width: 130px;
+}
+
+.cart-product-image {
+    width: 110px;
+    height: 120px;
+    object-fit: contain;
+    background-color: #ffffff;
+    border: 1px solid var(--cart-bronze);
+    border-radius: 10px;
+    padding: 5px;
+}
+
+
+/* Название товара */
+
+.cart-product-title {
+    color: var(--cart-text);
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.cart-product-title:hover {
+    color: var(--cart-gold-light);
+    text-decoration: underline;
+}
+
+
+/* Цена за единицу */
+
+.cart-unit-price {
+    color: var(--cart-muted);
+    font-size: 14px;
+    margin-top: 8px;
+}
+
+
+/* Управление количеством */
+
+.cart-quantity-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.cart-quantity-btn {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid var(--cart-gold);
+    border-radius: 8px;
+    background-color: transparent;
+    color: var(--cart-gold);
+    font-size: 18px;
+    transition: all 0.2s ease;
+}
+
+.cart-quantity-btn:hover,
+.cart-quantity-btn:active {
+    background-color: var(--cart-gold);
+    border-color: var(--cart-gold);
+    color: var(--cart-dark);
+}
+
+.cart-page .js-item-quantity {
+    min-width: 45px;
+    color: var(--cart-text);
+    text-align: center;
+    font-weight: 600;
+}
+
+
+/* Кнопка удаления */
+
+.cart-remove-btn {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid #d65b69;
+    border-radius: 8px;
+    margin-left: 8px;
+    background-color: var(--cart-red);
+    color: #ffffff;
+    transition: all 0.2s ease;
+}
+
+.cart-remove-btn:hover {
+    background-color: #801525;
+    border-color: #d65b69;
+    color: #ffffff;
+}
+
+
+/* Стоимость позиции */
+
+.cart-item-price {
+    color: var(--cart-gold);
+    font-size: 18px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+
+/* Блок оформления заказа */
+
+.cart-summary {
+    position: sticky;
+    top: 20px;
+    background: linear-gradient(
+        145deg,
+        #141414 0%,
+        #292929 100%
+    );
+    color: var(--cart-text);
+    border: 1px solid var(--cart-bronze);
+    border-radius: 16px;
+}
+
+.cart-summary hr {
+    border-color: var(--cart-bronze);
+    opacity: 0.6;
+}
+
+.cart-total {
+    color: var(--cart-gold);
+    font-size: 26px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+
+/* Кнопка оформления заказа */
+
+.cart-checkout-btn {
+    width: 100%;
+    min-height: 48px;
+    border: 1px solid var(--cart-gold);
+    border-radius: 10px;
+    background: linear-gradient(
+        135deg,
+        #f0d77c 0%,
+        #d4af37 50%,
+        #b88646 100%
+    );
+    color: var(--cart-dark);
+    font-weight: 700;
+    transition: all 0.2s ease;
+}
+
+.cart-checkout-btn:hover {
+    background: var(--cart-gold-light);
+    border-color: var(--cart-gold-light);
+    color: var(--cart-dark);
+    box-shadow: 0 4px 15px rgba(212, 175, 55, 0.25);
+}
+
+.cart-checkout-btn:disabled {
+    background: var(--cart-gold);
+    border-color: var(--cart-gold);
+    color: var(--cart-dark);
+    opacity: 0.65;
+}
+
+
+/* Кнопка продолжения покупок */
+
+.cart-continue-btn {
+    width: 100%;
+    margin-top: 12px;
+    border: 1px solid var(--cart-gold);
+    border-radius: 10px;
+    padding: 10px;
+    background-color: transparent;
+    color: var(--cart-gold);
+    transition: all 0.2s ease;
+}
+
+.cart-continue-btn:hover {
+    background-color: var(--cart-gold);
+    border-color: var(--cart-gold);
+    color: var(--cart-dark);
+}
+
+
+/* Пустая корзина */
+
+.cart-empty {
+    padding: 60px 20px;
+    text-align: center;
+    background: linear-gradient(
+        135deg,
+        #061b16 0%,
+        #0b3328 50%,
+        #194d47 100%
+    );
+    border: 1px solid var(--cart-bronze);
+    border-radius: 16px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.20);
+}
+
+.cart-empty-icon {
+    width: 80px;
+    height: 80px;
+    color: var(--cart-gold);
+    margin-bottom: 20px;
+}
+
+.cart-empty-title {
+    color: var(--cart-gold);
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+.cart-empty-text {
+    color: var(--cart-text);
+    font-size: 16px;
+    margin-bottom: 25px;
+}
+
+.cart-empty .btn-primary {
+    background: linear-gradient(
+        135deg,
+        #ffe69a 0%,
+        #ffcf55 45%,
+        #d99a20 100%
+    );
+    border: 1px solid #ffcf55;
+    border-radius: 10px;
+    color: #141414;
+    font-weight: 700;
+    padding: 12px 28px;
+    box-shadow: 0 4px 15px rgba(255, 207, 85, 0.25);
+    transition: all 0.2s ease;
+}
+
+.cart-empty .btn-primary:hover {
+    background: var(--cart-gold-light);
+    border-color: var(--cart-gold-light);
+    color: var(--cart-dark);
+}
+
+
+/* Адаптация под мобильные устройства */
+
+@media (max-width: 991px) {
+    .cart-summary {
+        position: static;
+    }
+}
+
+@media (max-width: 768px) {
+    .cart-title {
+        font-size: 24px;
+    }
+
+    .cart-card {
+        padding: 12px;
+    }
+
+    .cart-image-cell {
+        width: 80px;
+    }
+
+    .cart-product-image {
+        width: 70px;
+        height: 90px;
+    }
+
+    .cart-product-title {
+        font-size: 14px;
+    }
+
+    .cart-item-price {
+        font-size: 15px;
+    }
+
+    .cart-total {
+        font-size: 22px;
+    }
+
+    .cart-table td {
+        padding: 12px 5px;
+    }
+
+    .cart-quantity-controls {
+        gap: 5px;
+    }
+
+    .cart-empty-title {
+        font-size: 22px;
+    }
+}
+
+/* =========================================
+    GASTRONOM — BLACK & GOLD
+    Оформление корзины
+   ========================================= */
+
+
+/* Единая цветовая гамма */
+
+.cart-page {
+    --cart-primary: #8a6015;
+    --cart-secondary: #19150d;
+    --cart-background: #ffffff;
+    --cart-gold: #ffd166;
+    --cart-gold-light: #ffe9a0;
+    --cart-bronze: #c99a32;
+    --cart-dark: #0d0d0d;
+    --cart-red: #a51c30;
+    --cart-text: #f5f1e8;
+    --cart-muted: #b8ad98;
+    --cart-border: #65502c;
+}
+
+
+/* Заголовок корзины */
+
+.cart-title {
+    color: #8a6015;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.cart-section-title {
+    color: var(--cart-gold);
+}
+
+
+/* Единый фон всех блоков корзины */
+
+.cart-card,
+.cart-summary,
+.cart-empty {
+    background: linear-gradient(
+        145deg,
+        #0d0d0d,
+        #19150d,
+        #2b210e
+    );
+    color: var(--cart-text);
+    border: 1px solid var(--cart-bronze);
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+}
+
+
+/* Таблица товаров */
+
+.cart-table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--cart-text);
+    --bs-table-border-color: var(--cart-border);
+    --bs-table-hover-bg: rgba(255, 209, 102, 0.05);
+    --bs-table-hover-color: var(--cart-text);
+}
+
+.cart-table th {
+    color: var(--cart-gold);
+    border-color: var(--cart-border);
+}
+
+
+/* Фотографии товаров */
+
+.cart-product-image {
+    background: #ffffff;
+    border: 1px solid var(--cart-bronze);
+    border-radius: 10px;
+}
+
+
+/* Названия товаров */
+
+.cart-product-title {
+    color: var(--cart-gold);
+    font-weight: 600;
+}
+
+.cart-product-title:hover {
+    color: var(--cart-gold-light);
+}
+
+
+/* Цена за единицу товара */
+
+.cart-unit-price {
+    color: var(--cart-muted);
+}
+
+
+/* Кнопки изменения количества */
+
+.cart-quantity-btn {
+    background: transparent;
+    color: var(--cart-gold);
+    border: 1px solid var(--cart-bronze);
+}
+
+.cart-quantity-btn:hover,
+.cart-quantity-btn:active {
+    background: var(--cart-gold);
+    color: var(--cart-dark);
+    border-color: var(--cart-gold);
+}
+
+
+/* Кнопка удаления товара */
+
+/* Золотая кнопка удаления товара */
+
+/* Кнопка удаления товара */
+
+.cart-remove-btn {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    background: transparent;
+    color: var(--cart-gold);
+    border: 1px solid var(--cart-bronze);
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+.cart-remove-btn:hover,
+.cart-remove-btn:active {
+    background: var(--cart-gold);
+    color: var(--cart-dark);
+    border-color: var(--cart-gold);
+}
+
+
+/* Стоимость позиции и итоговая сумма */
+
+.cart-item-price,
+.cart-total {
+    color: var(--cart-gold);
+    font-weight: 700;
+    text-shadow: 0 0 10px rgba(255, 209, 102, 0.15);
+}
+
+
+/* Дополнительный текст */
+
+.cart-card .text-muted,
+.cart-summary .text-muted,
+.cart-empty .text-muted {
+    color: var(--cart-muted) !important;
+}
+
+
+/* Золотые кнопки */
+
+.cart-checkout-btn,
+.cart-empty .btn-primary {
+    background: linear-gradient(
+        110deg,
+        #ffe9a0,
+        #ffd166,
+        #e5a623
+    );
+    color: #171006;
+    border: 1px solid #e9b949;
+    border-radius: 8px;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(255, 193, 57, 0.2);
+    transition: all 0.2s ease;
+}
+
+.cart-checkout-btn:hover,
+.cart-empty .btn-primary:hover {
+    background: linear-gradient(
+        110deg,
+        #fff2bd,
+        #ffda75,
+        #f4b52d
+    );
+    color: #000000;
+    border-color: #ffe9a0;
+    box-shadow: 0 0 12px rgba(255, 193, 57, 0.4);
+}
+
+
+/* Продолжить покупки */
+
+.cart-continue-btn {
+    background: transparent;
+    color: var(--cart-gold);
+    border: 1px solid var(--cart-bronze);
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.cart-continue-btn:hover {
+    background: var(--cart-gold);
+    color: var(--cart-dark);
+    border-color: var(--cart-gold);
+}
+
+
+/* Пустая корзина */
+
+.cart-empty-icon {
+    color: var(--cart-gold);
+}
+
+.cart-empty-title {
+    color: var(--cart-gold);
+}
+
+.cart-empty-text {
+    color: var(--cart-text);
+}
+
+
+/* Мобильная адаптация */
+
+@media (max-width: 768px) {
+
+    .cart-title {
+        font-size: 24px;
+    }
+
+    .cart-total {
+        font-size: 22px;
+    }
+}
+
+/* Единый золотой цвет всех цен */
+
+.cart-unit-price {
+    color: var(--cart-gold);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* Скрываем цену за единицу товара */
+
+.cart-unit-price {
+    display: none;
+}
+
+/* Название товара — белый цвет */
+
+.cart-product-title {
+    color: #f5f1e8;
+    font-weight: 600;
+}
+
+.cart-product-title:hover {
+    color: #ffd166;
+    text-decoration: underline;
+}
+
+/* Размеры шрифтов корзины — Black & Gold */
+
+/* Главный заголовок */
+
+.cart-title {
+    font-size: 30px;
+    font-weight: 700;
+}
+
+
+/* Заголовки разделов */
+
+.cart-section-title {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+
+/* Название товара */
+
+.cart-product-title {
+    color: #f5f1e8;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+
+/* Количество товара */
+
+.cart-page .js-item-quantity {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+
+/* Стоимость позиции */
+
+.cart-item-price {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+
+/* Надпись «Итого» */
+
+.cart-total-label {
+    color: #f5f1e8;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+
+/* Итоговая сумма */
+
+.cart-total {
+    color: var(--cart-gold);
+    font-size: 28px;
+    font-weight: 700;
+}
+
+
+/* Кнопки заказа */
+
+.cart-checkout-btn,
+.cart-continue-btn {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+
+/* Мобильная адаптация */
+
+@media (max-width: 768px) {
+
+    .cart-title {
+        font-size: 24px;
+    }
+
+    .cart-section-title {
+        font-size: 20px;
+    }
+
+    .cart-product-title {
+        font-size: 15px;
+    }
+
+    .cart-item-price {
+        font-size: 17px;
+    }
+
+    .cart-total-label {
+        font-size: 18px;
+    }
+
+    .cart-total {
+        font-size: 24px;
+    }
+}
