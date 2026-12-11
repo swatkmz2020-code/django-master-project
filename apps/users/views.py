@@ -111,7 +111,8 @@ class MyOrdersView(LoginRequiredMixin, ListView):
                 'new',
                 'confirmed',
                 'processing',
-                'ready'
+                'ready',
+                'delivering'
             ]
         )
 

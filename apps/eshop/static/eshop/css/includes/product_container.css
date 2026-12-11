@@ -275,7 +275,7 @@
 }
 
 /* ========================================
-   НАЛИЧИЕ ТОВАРА — BLACK & GOLD
+    НАЛИЧИЕ ТОВАРА — BLACK & GOLD
 ======================================== */
 
 .product-stock {
@@ -312,4 +312,64 @@
     font-weight: 600;
     opacity: 1;
     cursor: not-allowed;
+}
+
+/* =========================================
+    Акции и скидки — GASTRONOM Black & Gold
+   ========================================= */
+
+.product-image-wrapper {
+    position: relative;
+}
+
+/* Значок скидки */
+
+.product-sale-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 2;
+
+    padding: 6px 12px;
+
+    background: linear-gradient(
+        135deg,
+        #ffe39a,
+        #d4a43b
+    );
+
+    color: #17130d;
+    border: 1px solid #c99a32;
+    border-radius: 8px;
+
+    font-size: 15px;
+    font-weight: 800;
+
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+}
+
+/* Блок стоимости товара */
+
+.product-price-block {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+}
+
+/* Старая цена */
+
+.product-old-price {
+    color: #b5b5b5;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: line-through;
+}
+
+/* Актуальная цена */
+
+.product-price-block .product-price {
+    margin: 0;
+    color: #ffd166;
+    font-weight: 700;
 }

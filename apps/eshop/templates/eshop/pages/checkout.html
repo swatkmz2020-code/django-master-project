@@ -1,0 +1,363 @@
+{% extends "eshop/base.html" %}
+{% load static %}
+
+{% block page_title %}
+    Gastronom | Оформление заказа
+{% endblock page_title %}
+
+{% block styles %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'eshop/css/pages/checkout.css' %}">
+{% endblock styles %}
+
+{% block page_content %}
+
+    <div class="container-fluid checkout-page py-4">
+
+        <div class="checkout-header">
+
+            <h1>Оформление заказа</h1>
+
+            <a href="{% url 'eshop:cart_detail' %}"
+                class="checkout-back">
+
+                ← Вернуться в корзину
+
+            </a>
+
+        </div>
+
+        <form method="POST"
+            action="{% url 'eshop:checkout' %}"
+            id="checkoutForm">
+
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <div class="row g-4">
+
+                <div class="col-lg-8">
+
+                    <!-- Контактные данные -->
+
+                    <section class="checkout-card">
+
+                        <h2 class="checkout-title">
+                            <svg class="bi me-2" aria-hidden="true">
+                                <use href="{% static 'images/icons/icons.svg' %}#person"/>
+                            </svg>
+                            Контактные данные
+                        </h2>
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+
+                                <label for="{{ form.customer_name.id_for_label }}">
+                                    Имя и фамилия
+                                </label>
+
+                                {{ form.customer_name }}
+                                {{ form.customer_name.errors }}
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label for="{{ form.phone.id_for_label }}">
+                                    Номер телефона
+                                </label>
+
+                                {{ form.phone }}
+                                {{ form.phone.errors }}
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                    <!-- Способ получения -->
+
+                    <section class="checkout-card">
+
+                        <h2 class="checkout-title">
+                            Способ получения заказа
+                        </h2>
+
+                        <div class="checkout-options">
+
+                            {% for radio in form.delivery_method %}
+
+                                <label class="checkout-option">
+
+                                    {{ radio.tag }}
+
+                                    <span>
+                                        {{ radio.choice_label }}
+                                    </span>
+
+                                </label>
+
+                            {% endfor %}
+
+                        </div>
+
+                        {{ form.delivery_method.errors }}
+
+                    </section>
+
+                    <!-- Адрес доставки -->
+
+                    <section class="checkout-card"
+                            id="deliveryFields">
+
+                        <h2 class="checkout-title">
+                            Адрес доставки
+                        </h2>
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+
+                                <label for="{{ form.city.id_for_label }}">
+                                    Город
+                                </label>
+
+                                {{ form.city }}
+                                {{ form.city.errors }}
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label for="{{ form.street.id_for_label }}">
+                                    Улица
+                                </label>
+
+                                {{ form.street }}
+                                {{ form.street.errors }}
+
+                            </div>
+
+                            <div class="col-6 col-md-3">
+
+                                <label for="{{ form.house.id_for_label }}">
+                                    Дом
+                                </label>
+
+                                {{ form.house }}
+                                {{ form.house.errors }}
+
+                            </div>
+
+                            <div class="col-6 col-md-3">
+
+                                <label for="{{ form.apartment.id_for_label }}">
+                                    Квартира
+                                </label>
+
+                                {{ form.apartment }}
+                                {{ form.apartment.errors }}
+
+                            </div>
+
+                            <div class="col-6 col-md-3">
+
+                                <label for="{{ form.entrance.id_for_label }}">
+                                    Подъезд
+                                </label>
+
+                                {{ form.entrance }}
+                                {{ form.entrance.errors }}
+
+                            </div>
+
+                            <div class="col-6 col-md-3">
+
+                                <label for="{{ form.floor.id_for_label }}">
+                                    Этаж
+                                </label>
+
+                                {{ form.floor }}
+                                {{ form.floor.errors }}
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label for="{{ form.delivery_date.id_for_label }}">
+                                    Дата доставки
+                                </label>
+
+                                {{ form.delivery_date }}
+                                {{ form.delivery_date.errors }}
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label for="{{ form.delivery_time.id_for_label }}">
+                                    Время доставки
+                                </label>
+
+                                {{ form.delivery_time }}
+                                {{ form.delivery_time.errors }}
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                    <!-- Комментарий -->
+
+                    <section class="checkout-card">
+
+                        <h2 class="checkout-title">
+                            Комментарий к заказу
+                        </h2>
+
+                        {{ form.delivery_comment }}
+                        {{ form.delivery_comment.errors }}
+
+                    </section>
+
+                    <!-- Способ оплаты -->
+
+                    <section class="checkout-card">
+
+                        <h2 class="checkout-title">
+                            Способ оплаты
+                        </h2>
+
+                        <div class="checkout-options">
+
+                            {% for radio in form.payment_method %}
+
+                                <label class="checkout-option">
+
+                                    {{ radio.tag }}
+
+                                    <span>
+                                        {{ radio.choice_label }}
+                                    </span>
+
+                                </label>
+
+                            {% endfor %}
+
+                        </div>
+
+                        {{ form.payment_method.errors }}
+
+                        <p class="checkout-payment-note">
+                            Оплата производится при получении заказа.
+                        </p>
+
+                    </section>
+
+                </div>
+
+                <!-- Состав и стоимость заказа -->
+
+                <div class="col-lg-4">
+
+                    <aside class="checkout-summary">
+
+                        <h2 class="checkout-title">
+                            Ваш заказ
+                        </h2>
+
+                        <div class="checkout-products">
+
+                            {% for item in cart_items %}
+
+                                <div class="checkout-product">
+
+                                    <div class="checkout-product-info">
+
+                                        <div class="checkout-product-name">
+                                            {{ item.product.title }}
+                                        </div>
+
+                                        <div class="checkout-product-quantity">
+                                            {{ item.quantity }} шт. × {{ item.product.final_price }} ₽
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                        <div class="checkout-calculation">
+
+                            <div class="checkout-price-row">
+
+                                <span>Стоимость товаров</span>
+
+                                <strong>
+                                    {{ total_price }} ₽
+                                </strong>
+
+                            </div>
+
+                            <div class="checkout-price-row">
+
+                                <span>Доставка</span>
+
+                                <strong id="checkoutDeliveryCost">
+                                    —
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                        <div class="checkout-total">
+
+                            <span>Итого к оплате</span>
+
+                            <strong id="checkoutFinalPrice">
+                                {{ total_price }} ₽
+                            </strong>
+
+                        </div>
+
+                        <button type="submit"
+                                class="btn checkout-submit-btn">
+
+                            <svg class="bi me-2" aria-hidden="true">
+                                <use href="{% static 'images/icons/icons.svg' %}#check-lg"/>
+                            </svg>
+
+                            Оформить заказ
+
+                        </button>
+
+                    </aside>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    {{ total_price|json_script:"checkout-total-data" }}
+    {{ courier_cost|json_script:"checkout-delivery-data" }}
+
+{% endblock page_content %}
+
+{% block scripts %}
+
+    {{ block.super }}
+
+    <script src="{% static 'eshop/js/checkout.js' %}"></script>
+
+{% endblock scripts %}

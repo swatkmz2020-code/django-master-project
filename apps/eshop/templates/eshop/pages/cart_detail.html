@@ -154,15 +154,16 @@
                             </div>
 
                             <!-- Оформление заказа -->
-                            <form method="POST" action="{% url 'eshop:checkout' %}">
-                                {% csrf_token %}
+                            <a href="{% url 'eshop:checkout' %}"
+                            class="btn cart-checkout-btn w-100">
 
-                                <button
-                                    type="submit"
-                                    class="btn btn-primary cart-checkout-btn">
-                                    Оформить заказ
-                                </button>
-                            </form>
+                                <svg class="bi me-2" aria-hidden="true">
+                                    <use href="{% static 'images/icons/icons.svg' %}#cart"/>
+                                </svg>
+
+                                Оформить заказ
+
+                            </a>
 
                             <!-- Возврат в каталог -->
                             <a

@@ -1,0 +1,62 @@
+{% load static %}
+
+<aside class="catalog-sidebar">
+
+    <div class="catalog-sidebar-title">
+
+        <svg class="bi me-2" aria-hidden="true">
+            <use href="{% static 'images/icons/icons.svg' %}#grid"/>
+        </svg>
+
+        Категории товаров
+
+    </div>
+
+    <nav class="catalog-menu">
+
+        <a href="{% url 'eshop:product_list' %}"
+            class="catalog-menu-link {% if not active_category and not show_all_products %}active{% endif %}">
+
+            <span>Все категории</span>
+
+            <svg class="bi" aria-hidden="true">
+                <use href="{% static 'images/icons/icons.svg' %}#chevron-right"/>
+            </svg>
+
+        </a>
+
+        <a href="{% url 'eshop:product_list' %}?all=1"
+            class="catalog-menu-link {% if show_all_products %}active{% endif %}">
+
+            <span>Все товары</span>
+
+            <svg class="bi" aria-hidden="true">
+                <use href="{% static 'images/icons/icons.svg' %}#chevron-right"/>
+            </svg>
+
+        </a>
+
+        {% for item in categories %}
+
+            <a href="{{ item.get_absolute_url }}"
+                class="catalog-menu-link {% if active_category.pk == item.pk %}active{% endif %}">
+
+                <span>{{ item.name }}</span>
+
+                <svg class="bi" aria-hidden="true">
+                    <use href="{% static 'images/icons/icons.svg' %}#chevron-right"/>
+                </svg>
+
+            </a>
+
+        {% empty %}
+
+            <div class="catalog-menu-empty">
+                Категории пока отсутствуют
+            </div>
+
+        {% endfor %}
+
+    </nav>
+
+</aside>

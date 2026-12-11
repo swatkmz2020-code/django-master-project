@@ -1,0 +1,366 @@
+/* =========================================
+   GASTRONOM — Оформление заказа
+   Black & Gold
+   ========================================= */
+
+.checkout-page {
+    --checkout-dark: #19150d;
+    --checkout-gold: #ffd166;
+    --checkout-bronze: #c99a32;
+    --checkout-white: #f5f1e8;
+    --checkout-muted: #b8ad98;
+    --checkout-border: #65502c;
+
+    max-width: 1400px;
+    margin: 0 auto;
+    background: #ffffff;
+}
+
+
+/* Заголовок страницы */
+
+.checkout-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.checkout-header h1 {
+    margin: 0;
+    color: #8a6015;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.checkout-back {
+    padding: 9px 16px;
+    background: #ffffff;
+    border: 1px solid var(--checkout-bronze);
+    border-radius: 8px;
+    color: #8a6015;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.checkout-back:hover {
+    background: var(--checkout-gold);
+    color: #141414;
+}
+
+
+/* Основные карточки */
+
+.checkout-card,
+.checkout-summary {
+    padding: 24px;
+    background: linear-gradient(
+        135deg,
+        #0d0d0d,
+        #19150d,
+        #2b210e
+    );
+    border: 1px solid var(--checkout-bronze);
+    border-radius: 12px;
+    color: var(--checkout-white);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.checkout-card {
+    margin-bottom: 20px;
+}
+
+.checkout-title {
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--checkout-border);
+    color: var(--checkout-gold);
+    font-size: 21px;
+    font-weight: 700;
+}
+
+
+/* Подписи полей */
+
+.checkout-card label {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--checkout-white);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+
+/* Поля ввода */
+
+.checkout-page .form-control,
+.checkout-page .form-select {
+    min-height: 44px;
+    padding: 10px 14px;
+    background-color: #ffffff;
+    border: 1px solid var(--checkout-bronze);
+    border-radius: 8px;
+    color: #242424;
+    font-size: 15px;
+    color-scheme: light;
+}
+
+.checkout-page .form-control::placeholder {
+    color: #999999;
+}
+
+.checkout-page .form-control:focus,
+.checkout-page .form-select:focus {
+    background-color: #ffffff;
+    border-color: var(--checkout-gold);
+    color: #141414;
+    box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.2);
+}
+
+.checkout-page textarea.form-control {
+    min-height: 100px;
+    resize: vertical;
+}
+
+
+/* Способ получения и оплаты */
+
+.checkout-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.checkout-card .checkout-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 58px;
+    margin: 0;
+    padding: 15px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--checkout-border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.checkout-option:hover {
+    border-color: var(--checkout-gold);
+}
+
+.checkout-option:has(input:checked) {
+    background: rgba(255, 209, 102, 0.08);
+    border-color: var(--checkout-gold);
+    color: var(--checkout-gold);
+}
+
+.checkout-option span {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.checkout-page .form-check-input {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    background-color: #ffffff;
+    border: 1px solid var(--checkout-bronze);
+    cursor: pointer;
+}
+
+.checkout-page .form-check-input:checked {
+    background-color: var(--checkout-bronze);
+    border-color: var(--checkout-gold);
+}
+
+.checkout-page .form-check-input:focus {
+    border-color: var(--checkout-gold);
+    box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.2);
+}
+
+
+/* Информация об оплате */
+
+.checkout-payment-note {
+    margin-top: 15px;
+    margin-bottom: 0;
+    color: var(--checkout-muted);
+    font-size: 14px;
+}
+
+
+/* Правая панель заказа */
+
+.checkout-summary {
+    position: sticky;
+    top: 20px;
+}
+
+.checkout-products {
+    margin-bottom: 20px;
+}
+
+.checkout-product {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--checkout-border);
+}
+
+.checkout-product-name {
+    margin-bottom: 5px;
+    color: var(--checkout-white);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.checkout-product-quantity {
+    color: var(--checkout-muted);
+    font-size: 14px;
+}
+
+
+/* Расчёт стоимости */
+
+.checkout-calculation {
+    padding: 5px 0 15px;
+}
+
+.checkout-price-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 15px;
+}
+
+.checkout-price-row span {
+    color: var(--checkout-white);
+}
+
+.checkout-price-row strong {
+    color: var(--checkout-gold);
+    white-space: nowrap;
+}
+
+
+/* Итоговая стоимость */
+
+.checkout-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 20px 0;
+    border-top: 1px solid var(--checkout-bronze);
+}
+
+.checkout-total span {
+    color: var(--checkout-white);
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.checkout-total strong {
+    color: var(--checkout-gold);
+    font-size: 28px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+
+/* Кнопка оформления заказа */
+
+.checkout-page .checkout-submit-btn {
+    width: 100%;
+    min-height: 50px;
+    padding: 12px 18px;
+    background: linear-gradient(
+        135deg,
+        #ffe9a0,
+        #ffd166,
+        #e5a623
+    );
+    border: 1px solid var(--checkout-bronze);
+    border-radius: 8px;
+    color: #141414;
+    font-size: 17px;
+    font-weight: 700;
+    transition: all 0.2s ease;
+}
+
+.checkout-page .checkout-submit-btn:hover,
+.checkout-page .checkout-submit-btn:focus {
+    background: linear-gradient(
+        135deg,
+        #fff0b8,
+        #ffe090,
+        #ffd166
+    );
+    border-color: var(--checkout-gold);
+    color: #141414;
+    box-shadow: 0 0 15px rgba(255, 209, 102, 0.3);
+}
+
+
+/* Ошибки заполнения формы */
+
+.checkout-page .errorlist {
+    margin: 8px 0 0;
+    padding: 10px 12px;
+    background: rgba(255, 209, 102, 0.08);
+    border: 1px solid var(--checkout-bronze);
+    border-radius: 6px;
+    color: var(--checkout-gold);
+    font-size: 13px;
+    list-style: none;
+}
+
+
+/* Адаптация под планшеты */
+
+@media (max-width: 991px) {
+    .checkout-summary {
+        position: static;
+    }
+}
+
+
+/* Адаптация под мобильные устройства */
+
+@media (max-width: 576px) {
+    .checkout-header h1 {
+        font-size: 23px;
+    }
+
+    .checkout-card,
+    .checkout-summary {
+        padding: 16px;
+    }
+
+    .checkout-title {
+        font-size: 18px;
+    }
+
+    .checkout-options {
+        grid-template-columns: 1fr;
+    }
+
+    .checkout-total strong {
+        font-size: 24px;
+    }
+
+    .checkout-back {
+        width: 100%;
+        text-align: center;
+    }
+}

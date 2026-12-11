@@ -1,15 +1,15 @@
-
 {% extends 'eshop/base.html' %}
 {% load static %}
 
 {% block page_title %}
-    Gastronom | Товары в категории {{ category }}
+    Gastronom | {{ category.name }}
 {% endblock page_title %}
 
 {% block styles %}
     {{ block.super }}
-    <link rel="stylesheet" href="{% static 'eshop/css/pages/product_list.css' %}">
+    <link rel="stylesheet" href="{% static 'eshop/css/pages/product_list.css' %}?v=2">
     <link rel="stylesheet" href="{% static 'eshop/css/includes/product_container.css' %}">
+    <link rel="stylesheet" href="{% static 'eshop/css/includes/catalog_sidebar.css' %}">
 {% endblock styles %}
 
 {% block scripts %}
@@ -21,42 +21,55 @@
 
     <div class="container-fluid py-3 catalog-page">
 
-        <!-- Кнопка возврата -->
+        <div class="catalog-layout">
 
-        <a href="javascript:history.back()"
-            class="catalog-back">
-            <svg class="bi me-1" aria-hidden="true">
-                <use href="{% static 'images/icons/icons.svg' %}#arrow-left"/>
-            </svg>
-            Назад
-        </a>
+            <!-- Боковое меню категорий -->
 
-        <!-- Название категории -->
+            <div class="catalog-navigation">
 
-        <h1 class="catalog-section-title">
-            {{ category }}
-        </h1>
-
-        <!-- Товары категории -->
-
-        {% if products %}
-
-            <div class="products-grid">
-
-                {% for product in products %}
-                    {% include 'eshop/includes/product_container.html' %}
-                {% endfor %}
+                {% include 'eshop/includes/catalog_sidebar.html' %}
 
             </div>
 
-        {% else %}
+            <!-- Основная часть каталога -->
 
-            <div class="catalog-empty">
-                <h3>В этой категории пока нет товаров</h3>
-                <p>Загляните к нам немного позже.</p>
+            <div class="catalog-content">
+
+                <!-- Название выбранной категории -->
+
+                <h1 class="catalog-section-title">
+                    {{ category.name }}
+                </h1>
+
+                <!-- Товары выбранной категории -->
+
+                {% if products %}
+
+                    <div class="products-grid">
+
+                        {% for product in products %}
+
+                            {% include 'eshop/includes/product_container.html' %}
+
+                        {% endfor %}
+
+                    </div>
+
+                {% else %}
+
+                    <div class="catalog-empty">
+
+                        <h3>В этой категории пока нет товаров</h3>
+
+                        <p>Загляните к нам немного позже.</p>
+
+                    </div>
+
+                {% endif %}
+
             </div>
 
-        {% endif %}
+        </div>
 
     </div>
 

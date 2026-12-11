@@ -93,8 +93,21 @@
                         <p>{{ product.text }}</p>
                     </div>
 
-                    <div class="product-detail-price">
-                        {{ product.price }} ₽
+                    <!-- Стоимость товара -->
+                    <div class="product-detail-price-block">
+                        {% if product.is_on_sale %}
+                            <div class="product-detail-sale-row">
+                                <span class="product-detail-old-price">
+                                    {{ product.price }} ₽
+                                </span>
+                                <span class="product-detail-sale-badge">
+                                    −{{ product.discount_percent }}%
+                                </span>
+                            </div>
+                        {% endif %}
+                        <div class="product-detail-price">
+                            {{ product.final_price }} ₽
+                        </div>
                     </div>
 
                     <!-- Реакции и корзина -->

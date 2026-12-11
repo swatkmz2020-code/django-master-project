@@ -230,3 +230,151 @@
 .home-banner .btn-primary {
     margin-top: 5px;
 }
+
+/* =========================================
+   Разделы главной страницы GASTRONOM
+   Black & Gold
+   ========================================= */
+
+.home-product-section {
+    margin-top: 30px;
+    margin-bottom: 35px;
+}
+
+/* Заголовок раздела */
+
+.home-section-header {
+    background: linear-gradient(
+        135deg,
+        #0d0d0d,
+        #19150d,
+        #2b210e
+    );
+
+    border: 1px solid #c99a32;
+    border-radius: 12px;
+
+    padding: 18px 24px;
+    margin-bottom: 20px;
+
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.home-section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    color: #ffd166;
+    font-size: 26px;
+    font-weight: 700;
+
+    margin: 0 0 6px;
+}
+
+.home-section-icon {
+    color: #ffd166;
+    font-size: 28px;
+    font-weight: 800;
+}
+
+.home-section-description {
+    color: #ffffff;
+    font-size: 15px;
+    margin: 0;
+}
+
+/* Сетка товаров */
+
+.home-product-section .products-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 20px;
+    max-width: none;
+}
+
+/* Кнопка перехода в каталог */
+
+.home-catalog-bottom {
+    display: flex;
+    justify-content: center;
+    margin: 35px 0;
+}
+
+.home-all-products-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 14px 30px;
+
+    background: linear-gradient(
+        135deg,
+        #ffe39a,
+        #e4ad32
+    );
+
+    color: #17130d;
+    border: 1px solid #c99a32;
+    border-radius: 10px;
+
+    font-size: 17px;
+    font-weight: 700;
+    text-decoration: none;
+
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transition: all 0.2s ease;
+}
+
+.home-all-products-btn:hover {
+    background: #ffd166;
+    color: #17130d;
+    transform: translateY(-2px);
+}
+
+/* Адаптация под разные экраны */
+
+@media (max-width: 1199px) {
+    .home-product-section .products-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 991px) {
+    .home-product-section .products-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767px) {
+    .home-product-section .products-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .home-section-title {
+        font-size: 21px;
+    }
+
+    .home-section-header {
+        padding: 15px;
+    }
+}
+
+@media (max-width: 420px) {
+    .home-product-section .products-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Убираем цветную полоску перед заголовками разделов */
+
+.home-section-header .home-section-title {
+    border-left: none !important;
+    padding-left: 0 !important;
+}
+
+.home-section-title::before {
+    content: none !important;
+    display: none !important;
+}

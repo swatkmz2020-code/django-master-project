@@ -45,8 +45,7 @@
             <div class="orders-history-toolbar">
 
                 <form method="POST"
-                    action="{% url 'eshop:clear_order_history' %}"
-                    onsubmit="return confirm('Очистить историю завершённых и отменённых заказов?');">
+                    action="{% url 'eshop:clear_order_history' %}">
 
                     {% csrf_token %}
 
@@ -90,7 +89,7 @@
                                 <span class="order-summary-info">
 
                                     <strong class="order-total-price">
-                                        {{ order.total_price }} ₽
+                                        {{ order.final_price }} ₽
                                     </strong>
 
                                     <span class="order-status status-{{ order.status }}">
@@ -137,7 +136,101 @@
                                 {% endfor %}
 
                             </div>
+                            <!-- Информация о доставке -->
 
+                            <div class="order-delivery">
+
+                                <h4 class="order-delivery-title">
+                                    Информация о заказе
+                                </h4>
+
+                                <div class="order-delivery-row">
+                                    <span>Получатель:</span>
+                                    <strong>
+                                        {{ order.customer_name|default:"Не указан" }}
+                                    </strong>
+                                </div>
+
+                                <div class="order-delivery-row">
+                                    <span>Телефон:</span>
+                                    <strong>
+                                        {{ order.phone|default:"Не указан" }}
+                                    </strong>
+                                </div>
+
+                                <div class="order-delivery-row">
+                                    <span>Способ получения:</span>
+                                    <strong>
+                                        {{ order.get_delivery_method_display }}
+                                    </strong>
+                                </div>
+
+                                {% if order.delivery_method == 'courier' %}
+
+                                    <div class="order-delivery-row">
+                                        <span>Адрес доставки:</span>
+                                        <strong>
+                                            г. {{ order.city }},
+                                            ул. {{ order.street }},
+                                            д. {{ order.house }}
+
+                                            {% if order.apartment %}
+                                                , кв. {{ order.apartment }}
+                                            {% endif %}
+                                        </strong>
+                                    </div>
+
+                                    <div class="order-delivery-row">
+                                        <span>Дата доставки:</span>
+                                        <strong>
+                                            {{ order.delivery_date|date:"d.m.Y" }}
+                                        </strong>
+                                    </div>
+
+                                    <div class="order-delivery-row">
+                                        <span>Время доставки:</span>
+                                        <strong>
+                                            {{ order.delivery_time }}
+                                        </strong>
+                                    </div>
+
+                                {% endif %}
+
+                                <div class="order-delivery-row">
+                                    <span>Способ оплаты:</span>
+                                    <strong>
+                                        {{ order.get_payment_method_display }}
+                                    </strong>
+                                </div>
+
+                                {% if order.delivery_comment %}
+                                    <div class="order-delivery-row">
+                                        <span>Комментарий:</span>
+                                        <strong>
+                                            {{ order.delivery_comment }}
+                                        </strong>
+                                    </div>
+                                {% endif %}
+
+                                <div class="order-delivery-row">
+                                    <span>Стоимость товаров:</span>
+                                    <strong>
+                                        {{ order.total_price }} ₽
+                                    </strong>
+                                </div>
+
+                                <div class="order-delivery-row">
+                                    <span>Стоимость доставки:</span>
+                                    <strong>
+                                        {% if order.delivery_cost %}
+                                            {{ order.delivery_cost }} ₽
+                                        {% else %}
+                                            Бесплатно
+                                        {% endif %}
+                                    </strong>
+                                </div>
+
+                            </div>
                             <!-- Итоговая сумма -->
                             <div class="order-footer">
 

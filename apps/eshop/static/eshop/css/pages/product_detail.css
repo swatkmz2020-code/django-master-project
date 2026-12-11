@@ -590,3 +590,55 @@
     border-color: #ffd166;
 }
 
+/* =========================================
+   Акционная цена — GASTRONOM Black & Gold
+   ========================================= */
+
+.product-detail-price-block {
+    margin: 20px 0;
+}
+
+.product-detail-sale-row {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 5px;
+}
+
+/* Обычная цена */
+
+.product-detail-old-price {
+    color: #b5b5b5;
+    font-size: 20px;
+    font-weight: 500;
+    text-decoration: line-through;
+}
+
+/* Значок скидки */
+
+.product-detail-sale-badge {
+    display: inline-block;
+    padding: 5px 12px;
+
+    background: linear-gradient(
+        135deg,
+        #ffe39a,
+        #d4a43b
+    );
+
+    color: #17130d;
+    border: 1px solid #c99a32;
+    border-radius: 8px;
+
+    font-size: 16px;
+    font-weight: 800;
+}
+
+/* Актуальная цена */
+
+.product-detail-price-block .product-detail-price {
+    margin: 0;
+    color: #ffd166;
+    font-size: 32px;
+    font-weight: 700;
+}

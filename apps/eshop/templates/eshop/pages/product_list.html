@@ -2,13 +2,14 @@
 {% load static %}
 
 {% block page_title %}
-    {{ block.super }} | Все товары
+    {{ block.super }} | Каталог товаров
 {% endblock page_title %}
 
 {% block styles %}
     {{ block.super }}
-    <link rel="stylesheet" href="{% static 'eshop/css/pages/product_list.css' %}">
+    <link rel="stylesheet" href="{% static 'eshop/css/pages/product_list.css' %}?v=3">
     <link rel="stylesheet" href="{% static 'eshop/css/includes/product_container.css' %}">
+    <link rel="stylesheet" href="{% static 'eshop/css/includes/catalog_sidebar.css' %}">
 {% endblock styles %}
 
 {% block scripts %}
@@ -20,39 +21,122 @@
 
     <div class="container-fluid py-3">
 
-        <!-- Отображение товаров -->
-        {% if products %}
+        <div class="catalog-layout">
 
-            <div class="products-grid"
-                id="productsContainer"
-                data-initial-offset="{{ products|length }}"
-                data-has-more="{% if has_more_products %}true{% else %}false{% endif %}"
-                data-batch-size="{{ products_per_batch }}"
-                data-load-more-url="{% url 'eshop:load_more_products' %}"
-                data-trigger-type="scroll">
+            <!-- Боковое меню -->
 
-                {% for product in products %}
-                    {% include "eshop/includes/product_container.html" %}
-                {% endfor %}
+            <div class="catalog-navigation">
+
+                {% include "eshop/includes/catalog_sidebar.html" %}
 
             </div>
 
-            <!-- Индикатор загрузки товаров -->
-            {% if has_more_products %}
-                <div id="loadingSpinner" class="text-center d-none">
-                    <div class="spinner-border text-warning" role="status">
-                        <span class="visually-hidden">Загрузка...</span>
+            <!-- Основная часть каталога -->
+
+            <div class="catalog-content">
+
+                {% if show_all_products %}
+
+                    <h1 class="catalog-section-title">
+                        Все товары
+                    </h1>
+
+                    {% if products %}
+
+                        <div class="products-grid"
+                            id="productsContainer"
+                            data-initial-offset="{{ products|length }}"
+                            data-has-more="{% if has_more_products %}true{% else %}false{% endif %}"
+                            data-batch-size="{{ products_per_batch }}"
+                            data-load-more-url="{% url 'eshop:load_more_products' %}"
+                            data-trigger-type="scroll">
+
+                            {% for product in products %}
+                                {% include "eshop/includes/product_container.html" %}
+                            {% endfor %}
+
+                        </div>
+
+                        {% if has_more_products %}
+
+                            <div id="loadingSpinner" class="text-center d-none">
+                                <div class="spinner-border text-warning" role="status">
+                                    <span class="visually-hidden">
+                                        Загрузка...
+                                    </span>
+                                </div>
+                            </div>
+
+                        {% endif %}
+
+                    {% else %}
+
+                        <div class="catalog-empty">
+                            Товаров пока нет.
+                        </div>
+
+                    {% endif %}
+
+                {% else %}
+
+                    <h1 class="catalog-section-title">
+                        Каталог товаров
+                    </h1>
+
+                    <div class="category-grid">
+
+                        {% for item in category_cards %}
+
+                            <a href="{{ item.category.get_absolute_url }}"
+                                class="category-card">
+
+                                <div class="category-card-image">
+
+                                    {% if item.category.image %}
+
+                                        <img src="{{ item.category.image.url }}"
+                                            alt="{{ item.category.name }}"
+                                            loading="lazy">
+
+                                    {% elif item.product and item.product.image %}
+
+                                        <img src="{{ item.product.image.url }}"
+                                            alt="{{ item.category.name }}"
+                                            loading="lazy">
+
+                                    {% else %}
+
+                                        <svg class="bi" aria-hidden="true">
+                                            <use href="{% static 'images/icons/icons.svg' %}#grid"/>
+                                        </svg>
+
+                                    {% endif %}
+
+                                </div>
+
+                                <div class="category-card-title">
+
+                                    {{ item.category.name }}
+
+                                </div>
+
+                            </a>
+
+                        {% empty %}
+
+                            <div class="catalog-empty">
+                                Категории пока отсутствуют.
+                            </div>
+
+                        {% endfor %}
+
                     </div>
-                </div>
-            {% endif %}
 
-        {% else %}
+                {% endif %}
 
-            <p class="text-center py-5">
-                Товаров ещё нет. Загляните позже!
-            </p>
+            </div>
 
-        {% endif %}
+        </div>
 
     </div>
 

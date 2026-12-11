@@ -13,6 +13,7 @@
 {% endblock styles %}
 
 {% block scripts %}
+    {{ block.super }}
     <script src="{% static 'eshop/js/favorites.js' %}" type="module" defer></script>
 {% endblock scripts %}
 
@@ -101,35 +102,93 @@
         </div>
     </section>
 
-    {% if products %}
+    <!-- Акции и скидки -->
+    {% if sale_products %}
+        <section class="home-product-section">
 
-        <div class="products-grid"
-                id="productsContainer"
-                data-initial-offset="{{ products|length }}"
-                data-has-more="{% if has_more_products %}true{% else %}false{% endif %}"
-                data-batch-size="{{ products_per_batch }}"
-                data-load-more-url="{% url 'eshop:load_more_products' %}"
-                data-trigger-type="scroll">
+            <div class="home-section-header">
+                <h2 class="home-section-title">
+                    <span class="home-section-icon">%</span>
+                    Акции и скидки
+                </h2>
 
-            {% for product in products %}
-                {% include "eshop/includes/product_container.html" %}
-            {% endfor %}
-
-        </div>
-
-        {% if has_more_products %}
-            <div id="loadingSpinner" class="text-center d-none">
-                <div class="spinner-border" role="status">
-                    <span class="visually-hidden">Загрузка...</span>
-                </div>
+                <p class="home-section-description">
+                    Любимые продукты по выгодным ценам
+                </p>
             </div>
-        {% endif %}
 
-    {% else %}
+            <div class="products-grid">
+                {% for product in sale_products %}
+                    {% include "eshop/includes/product_container.html" %}
+                {% endfor %}
+            </div>
 
-        <p>Товаров пока нет.</p>
-
+        </section>
     {% endif %}
+
+    <!-- Популярные товары -->
+    {% if popular_products %}
+        <section class="home-product-section">
+
+            <div class="home-section-header">
+                <h2 class="home-section-title">
+                    <span class="home-section-icon">★</span>
+                    Популярные товары
+                </h2>
+
+                <p class="home-section-description">
+                    Товары, которыми чаще всего интересуются покупатели
+                </p>
+            </div>
+
+            <div class="products-grid">
+                {% for product in popular_products %}
+                    {% include "eshop/includes/product_container.html" %}
+                {% endfor %}
+            </div>
+
+        </section>
+    {% endif %}
+
+    <!-- Новинки -->
+    {% if new_products %}
+        <section class="home-product-section">
+
+            <div class="home-section-header">
+                <h2 class="home-section-title">
+                    <span class="home-section-icon">✦</span>
+                    Новинки
+                </h2>
+
+                <p class="home-section-description">
+                    Новые поступления в нашем ассортименте
+                </p>
+            </div>
+
+            <div class="products-grid">
+                {% for product in new_products %}
+                    {% include "eshop/includes/product_container.html" %}
+                {% endfor %}
+            </div>
+
+        </section>
+    {% endif %}
+
+    <!-- Переход ко всем товарам -->
+    <div class="home-catalog-bottom">
+
+        <a href="{% url 'eshop:product_list' %}?all=1"
+            class="home-all-products-btn">
+
+            Смотреть все товары
+
+            <svg class="bi ms-2" aria-hidden="true">
+                <use href="{% static 'images/icons/icons.svg' %}#arrow-right"/>
+            </svg>
+
+        </a>
+
+    </div>
 
 </div>
 

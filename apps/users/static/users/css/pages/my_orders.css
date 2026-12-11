@@ -553,3 +553,67 @@
     opacity: 0.6;
     pointer-events: none;
 }
+
+/* Информация о доставке заказа */
+
+.order-delivery {
+    margin-top: 15px;
+    padding: 18px;
+    background: rgba(255, 209, 102, 0.04);
+    border: 1px solid #65502c;
+    border-radius: 8px;
+}
+
+.order-delivery-title {
+    margin-bottom: 15px;
+    color: #ffd166;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.order-delivery-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 9px 0;
+    border-bottom: 1px solid rgba(201, 154, 50, 0.15);
+    font-size: 14px;
+}
+
+.order-delivery-row:last-child {
+    border-bottom: none;
+}
+
+.order-delivery-row span {
+    color: #f5f1e8;
+}
+
+.order-delivery-row strong {
+    color: #ffd166;
+    text-align: right;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.status-delivering {
+    background: rgba(255, 209, 102, 0.12);
+    border: 1px solid #c99a32;
+    color: #ffd166;
+}
+
+@media (max-width: 576px) {
+    .order-delivery {
+        padding: 12px;
+    }
+
+    .order-delivery-row {
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .order-delivery-row strong {
+        text-align: left;
+    }
+}

@@ -13,6 +13,7 @@ class Product(models.Model):
         ('published', 'Опубликован'),
         ('draft', 'Черновик')
     )
+
     title = models.CharField(max_length=200, verbose_name="Название")
     slug = models.SlugField(unique=True, editable=False)
     category = models.ForeignKey(
@@ -23,12 +24,14 @@ class Product(models.Model):
         # null=True,
         # blank=True
     )
+
     country = models.CharField(
         max_length=100,
         verbose_name="Страна происхождения",
         blank=True,
         null=True
     )
+
     tags = models.ManyToManyField("Tag", related_name='products', blank=True, verbose_name='Теги')
     image = models.ImageField(upload_to="eshop_images/", null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -39,6 +42,15 @@ class Product(models.Model):
         decimal_places=2,
         default=Decimal("0.00"),
         verbose_name="Цена"
+    )
+
+    sale_price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        verbose_name="Акционная цена",
+        help_text="Оставьте пустым, если товар не участвует в акции"
     )
 
     stock = models.PositiveIntegerField(
@@ -52,6 +64,7 @@ class Product(models.Model):
         on_delete=models.CASCADE,
         related_name='products'
     )
+
     status = models.CharField(choices=STATUS_CHOICES, default='published', verbose_name="Статус")
     views = models.PositiveIntegerField(default=0, verbose_name="Просмотры")
     viewed_by_users = models.ManyToManyField(
@@ -59,18 +72,21 @@ class Product(models.Model):
         blank=True,
         verbose_name="Просмотрено пользователями"
     )
+
     liked_by_users = models.ManyToManyField(
             User,
             related_name="liked_products",
             blank=True,
             verbose_name="Лайки"
     )
+
     disliked_by_users = models.ManyToManyField(
         User,
         related_name="disliked_products",
         blank=True,
         verbose_name="Дизлайки"
     )
+
     favorited_by_users = models.ManyToManyField(
             User,
             related_name="favorited_products",
@@ -82,6 +98,56 @@ class Product(models.Model):
         ordering = ['-created_at']
         verbose_name = 'Товар'
         verbose_name_plural = 'Товары'
+
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    models.Q(sale_price__isnull=True)
+                    | (
+                        models.Q(sale_price__gt=0)
+                        & models.Q(
+                            sale_price__lt=models.F('price')
+                        )
+                    )
+                ),
+                name='product_valid_sale_price'
+            )
+        ]
+
+    # Проверка наличия акции
+
+    @property
+    def is_on_sale(self):
+        return (
+            self.sale_price is not None
+            and self.sale_price > 0
+            and self.sale_price < self.price
+        )
+
+    # Актуальная цена товара
+
+    @property
+    def final_price(self) -> Decimal:
+        sale_price = self.sale_price
+
+        if sale_price is not None and self.is_on_sale:
+            return sale_price
+
+        return self.price
+
+        # Процент скидки
+
+    @property
+    def discount_percent(self) -> int:
+        sale_price = self.sale_price
+
+        if sale_price is not None and self.is_on_sale:
+            return int(
+                (self.price - sale_price)
+                / self.price * 100
+            )
+
+        return 0
 
     def get_absolute_url(self):
             #     # return f"/products/{self.slug}/"
@@ -96,28 +162,42 @@ class Product(models.Model):
 
     def __str__(self):
         return self.title
+    
 
 class Category(models.Model):
-    name = models.CharField(max_length=50, verbose_name='Название')
-    slug = models.SlugField(max_length=50, unique=True, editable=False)
+
+    name = models.CharField(
+        max_length=50,
+        verbose_name='Название'
+    )
+
+    slug = models.SlugField(
+        max_length=50,
+        unique=True,
+        editable=False
+    )
+
+    image = models.ImageField(
+        upload_to='category_images/',
+        null=True,
+        blank=True,
+        verbose_name='Изображение категории'
+    )
 
     class Meta:
         verbose_name = 'категория'
-        verbose_name_plural = "категории"
-        # db_table = "eshop_categories"
+        verbose_name_plural = 'категории'
 
     def get_absolute_url(self):
-        return reverse('eshop:category_products', kwargs={'category_slug': self.slug})
-
-    # def get_absolute_url(self):
-    # #     # return f"/products/{self.slug}/"
-    # #     # return reverse('eshop:product_detail', args=[self.slug])
-    #     return reverse('eshop:product_detail', kwargs={'product_slug': self.slug})
-
+        return reverse(
+            'eshop:category_products',
+            kwargs={'category_slug': self.slug}
+        )
 
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = slugify(unidecode(self.name))
+
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -223,7 +303,7 @@ class CartItem(models.Model):
 
     @property
     def total_price(self):
-        return self.product.price * self.quantity
+        return self.product.final_price * self.quantity
 
 
 class Order(models.Model):
@@ -233,8 +313,19 @@ class Order(models.Model):
         ('confirmed', 'Подтверждён'),
         ('processing', 'В обработке'),
         ('ready', 'Готов к выдаче'),
+        ('delivering', 'Передан курьеру'),
         ('completed', 'Выполнен'),
         ('cancelled', 'Отменён'),
+    )
+
+    DELIVERY_CHOICES = (
+        ('courier', 'Доставка курьером'),
+        ('pickup', 'Самовывоз'),
+    )
+
+    PAYMENT_CHOICES = (
+        ('card', 'Картой при получении'),
+        ('cash', 'Наличными при получении'),
     )
 
     user = models.ForeignKey(
@@ -251,19 +342,129 @@ class Order(models.Model):
         verbose_name='Статус заказа'
     )
 
+    # Контактные данные покупателя
+
+    customer_name = models.CharField(
+        max_length=200,
+        blank=True,
+        default='',
+        verbose_name='Имя и фамилия'
+    )
+
+    phone = models.CharField(
+        max_length=30,
+        blank=True,
+        default='',
+        verbose_name='Номер телефона'
+    )
+
+    # Способ получения заказа
+
+    delivery_method = models.CharField(
+        max_length=20,
+        choices=DELIVERY_CHOICES,
+        default='pickup',
+        verbose_name='Способ получения'
+    )
+
+    # Адрес доставки
+
+    city = models.CharField(
+        max_length=100,
+        blank=True,
+        default='',
+        verbose_name='Город'
+    )
+
+    street = models.CharField(
+        max_length=200,
+        blank=True,
+        default='',
+        verbose_name='Улица'
+    )
+
+    house = models.CharField(
+        max_length=30,
+        blank=True,
+        default='',
+        verbose_name='Дом'
+    )
+
+    apartment = models.CharField(
+        max_length=30,
+        blank=True,
+        default='',
+        verbose_name='Квартира'
+    )
+
+    entrance = models.CharField(
+        max_length=20,
+        blank=True,
+        default='',
+        verbose_name='Подъезд'
+    )
+
+    floor = models.CharField(
+        max_length=20,
+        blank=True,
+        default='',
+        verbose_name='Этаж'
+    )
+
+    delivery_date = models.DateField(
+        null=True,
+        blank=True,
+        verbose_name='Дата доставки'
+    )
+
+    delivery_time = models.CharField(
+        max_length=100,
+        blank=True,
+        default='',
+        verbose_name='Время доставки'
+    )
+
+    delivery_comment = models.TextField(
+        blank=True,
+        default='',
+        verbose_name='Комментарий к доставке'
+    )
+
+    # Способ оплаты
+
+    payment_method = models.CharField(
+        max_length=20,
+        choices=PAYMENT_CHOICES,
+        default='card',
+        verbose_name='Способ оплаты'
+    )
+
+    # Стоимость заказа
+
     total_price = models.DecimalField(
         max_digits=14,
         decimal_places=2,
         default=Decimal('0.00'),
-        verbose_name='Сумма заказа'
+        verbose_name='Сумма товаров'
     )
+
+    delivery_cost = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal('0.00'),
+        verbose_name='Стоимость доставки'
+    )
+
+    # Складской учёт
 
     stock_deducted = models.BooleanField(
         default=False,
         editable=False,
-        verbose_name="Товар списан со склада"
+        verbose_name='Товар списан со склада'
     )
-    
+
+    # Архивация заказов
+
     is_archived = models.BooleanField(
         default=False,
         verbose_name='Заказ в архиве'
@@ -273,6 +474,9 @@ class Order(models.Model):
         default=False,
         verbose_name='Заказ скрыт покупателем'
     )
+
+    # Дата создания и обновления
+
     created_at = models.DateTimeField(
         auto_now_add=True,
         verbose_name='Дата оформления'
@@ -291,6 +495,10 @@ class Order(models.Model):
     @property
     def number(self):
         return f'{self.pk:06d}' if self.pk else '—'
+
+    @property
+    def final_price(self):
+        return self.total_price + self.delivery_cost
 
     def __str__(self):
         return f'Заказ №{self.number}'

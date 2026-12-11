@@ -1,0 +1,84 @@
+/* =========================================
+   GASTRONOM — Категории каталога
+   Black & Gold
+   ========================================= */
+
+.catalog-sidebar {
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(
+        135deg,
+        #0d0d0d,
+        #19150d,
+        #2b210e
+    );
+    border: 1px solid #c99a32;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.catalog-sidebar-title {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #65502c;
+    color: #ffd166;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.catalog-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.catalog-menu-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    color: #f5f1e8;
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.catalog-menu-link .bi {
+    flex-shrink: 0;
+    color: #ffd166;
+    font-size: 12px;
+}
+
+.catalog-menu-link:hover {
+    background: rgba(255, 209, 102, 0.08);
+    border-color: #c99a32;
+    color: #ffd166;
+}
+
+.catalog-menu-link.active {
+    background: linear-gradient(
+        135deg,
+        #ffe9a0,
+        #ffd166,
+        #e5a623
+    );
+    border-color: #c99a32;
+    color: #141414;
+    font-weight: 700;
+}
+
+.catalog-menu-link.active .bi {
+    color: #141414;
+}
+
+.catalog-menu-empty {
+    padding: 12px;
+    color: #b8ad98;
+    font-size: 14px;
+}

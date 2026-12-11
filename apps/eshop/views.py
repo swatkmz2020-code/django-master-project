@@ -1,3 +1,5 @@
+from .forms import CheckoutForm
+from decimal import Decimal
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -29,37 +31,15 @@ from eshop.models import (
     Product,
     Tag,
 )
-
-
-class HomePageView(TemplateView):
-    template_name = 'eshop/pages/index.html'
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-
-        batch_size = ProductListView.products_per_batch
-
-        products_queryset = get_product_cards_queryset(
-            self.request.user
-        )
-
-        # Загружаем на один товар больше, чтобы узнать,
-        # есть ли следующая партия.
-        products = list(products_queryset[:batch_size + 1])
-
-        context['has_more_products'] = len(products) > batch_size
-        context['products'] = products[:batch_size]
-        context['products_per_batch'] = batch_size
-
-        return context
-
-
-
-from django.db.models import BooleanField, Exists, OuterRef, Subquery, IntegerField, Value
+from django.db.models import BooleanField, Exists, OuterRef, Subquery, IntegerField, Value, F
 from django.db.models.functions import Coalesce
 
+
+
 def get_product_cards_queryset(user):
-    # Считаем комментарии и избранное отдельными подзапросами без декартова произведения
+
+    # Подсчёт комментариев
+
     comments_subquery = (
         Comment.objects.filter(product=OuterRef("pk"))
         .values("product")
@@ -67,8 +47,12 @@ def get_product_cards_queryset(user):
         .values("cnt")
     )
 
+    # Подсчёт избранного
+
     favorites_subquery = (
-        Product.favorited_by_users.through.objects.filter(product_id=OuterRef("pk"))
+        Product.favorited_by_users.through.objects.filter(
+            product_id=OuterRef("pk")
+        )
         .values("product_id")
         .annotate(cnt=Count("id"))
         .values("cnt")
@@ -76,76 +60,186 @@ def get_product_cards_queryset(user):
 
     queryset = (
         Product.objects.filter(status="published")
-        .select_related("category", "author")  # Убирает N+1 для категории и автора
-        .prefetch_related("tags")              # Убирает N+1 для тегов
-        .defer("text")                         # Не тянем длинное описание товара
+        .select_related("category", "author")
+        .prefetch_related("tags")
+        .defer("text")
         .annotate(
-            comments_count=Coalesce(Subquery(comments_subquery, output_field=IntegerField()), 0),
-            favorites_count=Coalesce(Subquery(favorites_subquery, output_field=IntegerField()), 0),
+            comments_count=Coalesce(
+                Subquery(
+                    comments_subquery,
+                    output_field=IntegerField()
+                ),
+                0
+            ),
+            favorites_count=Coalesce(
+                Subquery(
+                    favorites_subquery,
+                    output_field=IntegerField()
+                ),
+                0
+            ),
         )
     )
 
     if user.is_authenticated:
+
         user_favorites = Product.objects.filter(
             pk=OuterRef("pk"),
             favorited_by_users=user,
         )
-        queryset = queryset.annotate(is_favorited=Exists(user_favorites))
-    else:
+
         queryset = queryset.annotate(
-            is_favorited=Value(False, output_field=BooleanField())
+            is_favorited=Exists(user_favorites)
+        )
+
+    else:
+
+        queryset = queryset.annotate(
+            is_favorited=Value(
+                False,
+                output_field=BooleanField()
+            )
         )
 
     return queryset
 
+class HomePageView(TemplateView):
+    template_name = 'eshop/pages/index.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        products_queryset = get_product_cards_queryset(
+            self.request.user
+        )
+
+        # Товары в наличии
+
+        available_products = products_queryset.filter(
+            stock__gt=0
+        )
+
+        # Акции и скидки
+
+        context['sale_products'] = available_products.filter(
+            sale_price__isnull=False,
+            sale_price__gt=0,
+            sale_price__lt=F('price')
+        ).order_by('-created_at')[:5]
+
+        # Популярные товары
+
+        context['popular_products'] = available_products.order_by(
+            '-views',
+            '-favorites_count',
+            '-created_at'
+        )[:5]
+
+        # Новинки
+
+        context['new_products'] = available_products.order_by(
+            '-created_at'
+        )[:5]
+
+        return context
+
 
 
 class ProductListView(ListView):
+
     context_object_name = 'products'
     template_name = 'eshop/pages/product_list.html'
     products_per_batch = 24
 
     def get_queryset(self):
+
+        self.show_all_products = (
+            self.request.GET.get('all') == '1'
+        )
+
         self.products_queryset = get_product_cards_queryset(
             self.request.user
         )
+
+        if not self.show_all_products:
+            return self.products_queryset.none()
+
         return self.products_queryset[:self.products_per_batch]
 
     def get_context_data(self, **kwargs):
+
         context = super().get_context_data(**kwargs)
 
         batch_size = self.products_per_batch
 
-        context["has_more_products"] = (
-            self.products_queryset[
+        context['has_more_products'] = (
+            self.show_all_products
+            and self.products_queryset[
                 batch_size:batch_size + 1
             ].exists()
         )
 
-        context["products_per_batch"] = batch_size
+        context['products_per_batch'] = batch_size
+
+        # Получаем категории товаров
+
+        categories = Category.objects.all().order_by('name')
+
+        context['categories'] = categories
+        context['active_category'] = None
+        context['show_all_products'] = self.show_all_products
+
+        # Подбираем фотографию для каждой категории
+
+        category_cards = []
+
+        if not self.show_all_products:
+
+            for category in categories:
+
+                product = Product.objects.filter(
+                    category=category,
+                    status='published'
+                ).exclude(
+                    image__isnull=True
+                ).exclude(
+                    image=''
+                ).order_by('pk').first()
+
+                category_cards.append({
+                    'category': category,
+                    'product': product
+                })
+
+        context['category_cards'] = category_cards
 
         return context
 
-
 def load_more_products_view(request):
+
     try:
-        offset = max(int(request.GET.get("offset", 0)), 0)
+        offset = max(int(request.GET.get('offset', 0)), 0)
+
     except (ValueError, TypeError):
         return JsonResponse(
-            {"error": "Некорректный offset"},
+            {'error': 'Некорректный offset'},
             status=400
         )
 
     batch_size = ProductListView.products_per_batch
 
-    products_queryset = get_product_cards_queryset(request.user)
+    products_queryset = get_product_cards_queryset(
+        request.user
+    )
 
-    products = products_queryset[offset:offset + batch_size]
+    products = products_queryset[
+        offset:offset + batch_size
+    ]
 
     products_html = ''.join(
         render_to_string(
-            "eshop/includes/product_container.html",
-            {"product": product},
+            'eshop/includes/product_container.html',
+            {'product': product},
             request
         )
         for product in products
@@ -160,20 +254,37 @@ def load_more_products_view(request):
         'has_more': has_more_products
     })
 
-
 class CategoryProductsView(ListView):
+
     context_object_name = 'products'
     template_name = 'eshop/pages/category_products.html'
 
     def get_queryset(self):
-        self.category = get_object_or_404(Category, slug=self.kwargs['category_slug'])
-        return Product.objects.filter(category=self.category, status='published')
+
+        self.category = get_object_or_404(
+            Category,
+            slug=self.kwargs['category_slug']
+        )
+
+        return get_product_cards_queryset(
+            self.request.user
+        ).filter(
+            category=self.category
+        )
 
     def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context['category'] = self.category
-        return context
 
+        context = super().get_context_data(**kwargs)
+
+        context['category'] = self.category
+
+        context['categories'] = Category.objects.all().order_by(
+            'name'
+        )
+
+        context['active_category'] = self.category
+
+        return context
 
 class TagProductsView(ListView):
     context_object_name = 'products'
@@ -656,110 +767,199 @@ def cart_remove_view(request, product_id):
     CartItem.objects.filter(cart=cart, product=product).delete()
     return get_cart_json_response(cart, None)
 
+# Оформление заказа и доставки
+
 @login_required
-@require_POST
 def checkout(request):
 
-    with transaction.atomic():
+    cart = Cart.objects.filter(
+        user=request.user
+    ).first()
 
-        cart = Cart.objects.select_for_update().filter(
-            user=request.user
-        ).first()
-
-        if not cart:
-            messages.warning(request, 'Ваша корзина пуста.')
-            return redirect('eshop:cart_detail')
-
-        cart_items = list(
-            CartItem.objects.select_for_update()
-            .filter(cart=cart)
-            .select_related('product')
-        )
-
-        if not cart_items:
-            messages.warning(request, 'Ваша корзина пуста.')
-            return redirect('eshop:cart_detail')
-
-        # Блокируем товары на время оформления заказа
-        products = {
-            product.pk: product
-            for product in Product.objects.select_for_update()
-            .filter(pk__in=[item.product.pk for item in cart_items])
-            .order_by('pk')
-        }
-
-        # Проверяем доступность товаров
-        for item in cart_items:
-
-            product = products[item.product.pk]
-
-            if (
-                product.status != 'published'
-                or item.quantity < 1
-                or product.price < 0
-            ):
-                messages.error(
-                    request,
-                    f'Товар «{product.title}» недоступен для заказа.'
-                )
-                return redirect('eshop:cart_detail')
-
-            # Проверяем складской остаток
-            if item.quantity > product.stock:
-                messages.error(
-                    request,
-                    f'Недостаточно товара «{product.title}». '
-                    f'На складе: {product.stock} шт., '
-                    f'в корзине: {item.quantity} шт.'
-                )
-                return redirect('eshop:cart_detail')
-
-        # Рассчитываем общую стоимость
-        total_price = sum(
-            products[item.product.pk].price * item.quantity
-            for item in cart_items
-        )
-
-        # Создаём заказ
-        order = Order.objects.create(
-            user=request.user,
-            status='new',
-            total_price=total_price,
-            stock_deducted=True
-        )
-
-        # Сохраняем позиции заказа
-        OrderItem.objects.bulk_create([
-            OrderItem(
-                order=order,
-                product=products[item.product.pk],
-                product_title=products[item.product.pk].title,
-                price=products[item.product.pk].price,
-                quantity=item.quantity
-            )
-            for item in cart_items
-        ])
-
-        # Списываем товары со склада
-        for item in cart_items:
-            Product.objects.filter(
-                pk=item.product.pk
-            ).update(
-                stock=F('stock') - item.quantity
-            )
-
-        # Очищаем корзину
-        CartItem.objects.filter(
-            cart=cart,
-            pk__in=[item.pk for item in cart_items]
-        ).delete()
-
-        messages.success(
+    if not cart or not CartItem.objects.filter(cart=cart).exists():
+        messages.warning(
             request,
-            f'Заказ №{order.number} успешно оформлен!'
+            'Ваша корзина пуста.'
+        )
+        return redirect('eshop:cart_detail')
+
+    if request.method == 'POST':
+
+        form = CheckoutForm(request.POST)
+
+        if form.is_valid():
+
+            with transaction.atomic():
+
+                cart = Cart.objects.select_for_update().filter(
+                    user=request.user
+                ).first()
+
+                if not cart:
+                    messages.warning(
+                        request,
+                        'Ваша корзина пуста.'
+                    )
+                    return redirect('eshop:cart_detail')
+
+                cart_items = list(
+                    CartItem.objects.select_for_update()
+                    .filter(cart=cart)
+                    .select_related('product')
+                )
+
+                if not cart_items:
+                    messages.warning(
+                        request,
+                        'Ваша корзина пуста.'
+                    )
+                    return redirect('eshop:cart_detail')
+
+                products = {
+                    product.pk: product
+                    for product in Product.objects.select_for_update()
+                    .filter(
+                        pk__in=[
+                            item.product.pk
+                            for item in cart_items
+                        ]
+                    )
+                    .order_by('pk')
+                }
+
+                # Проверяем наличие товаров
+
+                for item in cart_items:
+
+                    product = products[item.product.pk]
+
+                    if (
+                        product.status != 'published'
+                        or item.quantity < 1
+                        or product.final_price < 0
+                    ):
+                        messages.error(
+                            request,
+                            f'Товар «{product.title}» недоступен для заказа.'
+                        )
+                        return redirect('eshop:cart_detail')
+
+                    if item.quantity > product.stock:
+
+                        messages.error(
+                            request,
+                            f'Недостаточно товара «{product.title}». '
+                            f'На складе: {product.stock} шт., '
+                            f'в корзине: {item.quantity} шт.'
+                        )
+
+                        return redirect('eshop:cart_detail')
+
+                # Рассчитываем стоимость товаров
+
+                total_price = sum(
+                    products[item.product.pk].final_price * item.quantity
+                    for item in cart_items
+                )
+
+                # Рассчитываем стоимость доставки
+
+                if form.cleaned_data['delivery_method'] == 'courier':
+                    delivery_cost = Decimal('150.00')
+                else:
+                    delivery_cost = Decimal('0.00')
+
+                # Создаём заказ
+
+                order = form.save(commit=False)
+
+                order.user = request.user
+                order.status = 'new'
+                order.total_price = total_price
+                order.delivery_cost = delivery_cost
+                order.stock_deducted = True
+
+                order.save()
+
+                # Сохраняем позиции заказа
+
+                OrderItem.objects.bulk_create([
+                    OrderItem(
+                        order=order,
+                        product=products[item.product.pk],
+                        product_title=products[item.product.pk].title,
+                        price=products[item.product.pk].final_price,
+                        quantity=item.quantity
+                    )
+                    for item in cart_items
+                ])
+
+                # Списываем товары со склада
+
+                for item in cart_items:
+
+                    Product.objects.filter(
+                        pk=item.product.pk
+                    ).update(
+                        stock=F('stock') - item.quantity
+                    )
+
+                # Очищаем корзину
+
+                CartItem.objects.filter(
+                    cart=cart,
+                    pk__in=[
+                        item.pk for item in cart_items
+                    ]
+                ).delete()
+
+                messages.success(
+                    request,
+                    f'Заказ №{order.number} успешно оформлен!'
+                )
+
+            return redirect('users:my_orders')
+
+    else:
+
+        form = CheckoutForm(
+            initial={
+                'customer_name': (
+                    request.user.get_full_name()
+                    or request.user.username
+                ),
+                'delivery_method': 'courier',
+                'payment_method': 'card',
+            }
         )
 
-    return redirect('users:my_orders')
+    # Подготавливаем данные страницы оформления
+
+    cart_items = CartItem.objects.filter(
+        cart=cart
+    ).select_related('product')
+
+    total_price = sum(
+        (
+            item.product.final_price * item.quantity
+            for item in cart_items
+        ),
+        Decimal('0.00')
+    )
+
+    context = {
+        'form': form,
+        'cart': cart,
+        'cart_items': cart_items,
+        'total_price': total_price,
+        'courier_cost': Decimal('150.00'),
+    }
+
+    return render(
+        request,
+        'eshop/pages/checkout.html',
+        context
+    )
 
 # Подтверждение заказа покупателем
 
@@ -924,27 +1124,20 @@ def hide_order(request, order_id):
 
 # Очистка истории заказов покупателя
 
+# Очистка всей истории заказов
+
 @login_required
 @require_POST
 def clear_order_history(request):
 
-    count = Order.objects.filter(
+    Order.objects.filter(
         user=request.user,
-        status__in=['completed', 'cancelled'],
         is_hidden=False
+    ).filter(
+        Q(is_archived=True)
+        | Q(status__in=['completed', 'cancelled'])
     ).update(
         is_hidden=True
     )
-
-    if count:
-        messages.success(
-            request,
-            'История завершённых заказов очищена.'
-        )
-    else:
-        messages.info(
-            request,
-            'Нет завершённых заказов для очистки.'
-        )
 
     return redirect('/users/my-orders/?tab=history')
