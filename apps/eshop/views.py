@@ -4,6 +4,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import F, Q
 from django.db.models import Count, Exists, OuterRef, Value, BooleanField
 from django.db import transaction
+from django.utils import timezone
 from django.http import JsonResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
@@ -499,25 +500,63 @@ def load_more_comments_view(request, product_id):
 @login_required
 @require_POST
 def add_to_cart_view(request, product_id):
-    product = get_object_or_404(Product, id=product_id)
-    cart, _ = Cart.objects.get_or_create(user=request.user)
-    
-    cart_item, created = CartItem.objects.get_or_create(
-        cart=cart,
-        product=product,
-        defaults={'quantity': 1}
-    )
-    
-    if not created:
-        cart_item.quantity += 1
-        cart_item.save()
 
-    return JsonResponse({
-        'success': True,
-        'cart_count': cart.total_items,
-        'item_quantity': cart_item.quantity,
-        'message': f'Товар «{product.title}» добавлен в корзину'
-    })
+    with transaction.atomic():
+
+        cart, _ = Cart.objects.get_or_create(
+            user=request.user
+        )
+
+        cart = Cart.objects.select_for_update().get(
+            pk=cart.pk
+        )
+
+        product = get_object_or_404(
+            Product,
+            id=product_id,
+            status='published'
+        )
+
+        cart_item = CartItem.objects.filter(
+            cart=cart,
+            product=product
+        ).first()
+
+        current_quantity = (
+            cart_item.quantity if cart_item else 0
+        )
+
+        # Проверяем складской остаток
+        if current_quantity >= product.stock:
+            return JsonResponse({
+                'success': False,
+                'cart_count': cart.total_items,
+                'item_quantity': current_quantity,
+                'message': (
+                    f'Недостаточно товара «{product.title}». '
+                    f'На складе: {product.stock} шт.'
+                )
+            }, status=400)
+
+        # Добавляем товар в корзину
+        if cart_item:
+            cart_item.quantity += 1
+            cart_item.save(update_fields=['quantity'])
+        else:
+            cart_item = CartItem.objects.create(
+                cart=cart,
+                product=product,
+                quantity=1
+            )
+
+        return JsonResponse({
+            'success': True,
+            'cart_count': cart.total_items,
+            'item_quantity': cart_item.quantity,
+            'message': (
+                f'Товар «{product.title}» добавлен в корзину'
+            )
+        })
 
 
 class CartDetailView(LoginRequiredMixin, DetailView):
@@ -549,14 +588,53 @@ def get_cart_json_response(cart, item=None):
     })
 
 @login_required
+@require_POST
 def cart_increase_view(request, product_id):
-    product = get_object_or_404(Product, id=product_id)
-    cart, _ = Cart.objects.get_or_create(user=request.user)
-    cart_item, created = CartItem.objects.get_or_create(cart=cart, product=product)
-    if not created:
-        cart_item.quantity += 1
-        cart_item.save()
-    return get_cart_json_response(cart, cart_item)
+
+    with transaction.atomic():
+
+        product = get_object_or_404(
+            Product,
+            id=product_id,
+            status='published'
+        )
+
+        cart, _ = Cart.objects.get_or_create(
+            user=request.user
+        )
+
+        cart = Cart.objects.select_for_update().get(pk=cart.pk)
+
+        cart_item = CartItem.objects.filter(
+            cart=cart,
+            product=product
+        ).first()
+
+        current_quantity = cart_item.quantity if cart_item else 0
+
+        # Проверяем доступное количество
+        if current_quantity >= product.stock:
+            return JsonResponse({
+                'success': False,
+                'cart_count': cart.total_items,
+                'item_quantity': current_quantity,
+                'message': (
+                    f'Достигнут максимальный остаток. '
+                    f'На складе: {product.stock} шт.'
+                )
+            }, status=400)
+
+        if cart_item:
+            cart_item.quantity += 1
+            cart_item.save(update_fields=['quantity'])
+        else:
+            cart_item = CartItem.objects.create(
+                cart=cart,
+                product=product,
+                quantity=1
+            )
+
+        return get_cart_json_response(cart, cart_item)
 
 @login_required
 def cart_decrease_view(request, product_id):
@@ -602,22 +680,43 @@ def checkout(request):
             messages.warning(request, 'Ваша корзина пуста.')
             return redirect('eshop:cart_detail')
 
+        # Блокируем товары на время оформления заказа
+        products = {
+            product.pk: product
+            for product in Product.objects.select_for_update()
+            .filter(pk__in=[item.product.pk for item in cart_items])
+            .order_by('pk')
+        }
+
         # Проверяем доступность товаров
         for item in cart_items:
+
+            product = products[item.product.pk]
+
             if (
-                item.product.status != 'published'
+                product.status != 'published'
                 or item.quantity < 1
-                or item.product.price < 0
+                or product.price < 0
             ):
                 messages.error(
                     request,
-                    f'Товар «{item.product.title}» недоступен для заказа.'
+                    f'Товар «{product.title}» недоступен для заказа.'
                 )
                 return redirect('eshop:cart_detail')
 
-        # Рассчитываем общую стоимость заказа
+            # Проверяем складской остаток
+            if item.quantity > product.stock:
+                messages.error(
+                    request,
+                    f'Недостаточно товара «{product.title}». '
+                    f'На складе: {product.stock} шт., '
+                    f'в корзине: {item.quantity} шт.'
+                )
+                return redirect('eshop:cart_detail')
+
+        # Рассчитываем общую стоимость
         total_price = sum(
-            item.product.price * item.quantity
+            products[item.product.pk].price * item.quantity
             for item in cart_items
         )
 
@@ -625,22 +724,31 @@ def checkout(request):
         order = Order.objects.create(
             user=request.user,
             status='new',
-            total_price=total_price
+            total_price=total_price,
+            stock_deducted=True
         )
 
         # Сохраняем позиции заказа
         OrderItem.objects.bulk_create([
             OrderItem(
                 order=order,
-                product=item.product,
-                product_title=item.product.title,
-                price=item.product.price,
+                product=products[item.product.pk],
+                product_title=products[item.product.pk].title,
+                price=products[item.product.pk].price,
                 quantity=item.quantity
             )
             for item in cart_items
         ])
 
-        # Удаляем оформленные позиции из корзины
+        # Списываем товары со склада
+        for item in cart_items:
+            Product.objects.filter(
+                pk=item.product.pk
+            ).update(
+                stock=F('stock') - item.quantity
+            )
+
+        # Очищаем корзину
         CartItem.objects.filter(
             cart=cart,
             pk__in=[item.pk for item in cart_items]
@@ -651,4 +759,192 @@ def checkout(request):
             f'Заказ №{order.number} успешно оформлен!'
         )
 
-    return redirect('eshop:cart_detail')
+    return redirect('users:my_orders')
+
+# Подтверждение заказа покупателем
+
+@login_required
+@require_POST
+def confirm_order(request, order_id):
+
+    order = get_object_or_404(
+        Order,
+        pk=order_id,
+        user=request.user
+    )
+
+    updated = Order.objects.filter(
+        pk=order.pk,
+        status='new'
+    ).update(
+        status='confirmed',
+        updated_at=timezone.now()
+    )
+
+    if updated:
+        messages.success(
+            request,
+            f'Заказ №{order.number} успешно подтверждён!'
+        )
+    else:
+        messages.warning(
+            request,
+            'Этот заказ нельзя подтвердить.'
+        )
+
+    return redirect('users:my_orders')
+
+# Отмена заказа покупателем
+
+@login_required
+@require_POST
+def cancel_order(request, order_id):
+
+    with transaction.atomic():
+
+        # Блокируем заказ на время отмены
+        order = get_object_or_404(
+            Order.objects.select_for_update(),
+            pk=order_id,
+            user=request.user
+        )
+
+        # Проверяем возможность отмены
+        if order.status not in ('new', 'confirmed'):
+            messages.warning(
+                request,
+                'Этот заказ нельзя отменить.'
+            )
+            return redirect('users:my_orders')
+
+        # Возвращаем товары на склад
+        if order.stock_deducted:
+
+            order_items = OrderItem.objects.filter(
+                order=order
+            ).select_related(
+                'product'
+            ).order_by('product_id')
+
+            for item in order_items:
+
+                if item.product is not None:
+                    Product.objects.filter(
+                        pk=item.product.pk
+                    ).update(
+                        stock=F('stock') + item.quantity
+                    )
+
+            order.stock_deducted = False
+
+        # Изменяем статус заказа
+        order.status = 'cancelled'
+
+        order.save(
+            update_fields=[
+                'status',
+                'stock_deducted',
+                'updated_at'
+            ]
+        )
+
+        messages.success(
+            request,
+            f'Заказ №{order.number} отменён.'
+        )
+
+    return redirect('users:my_orders')
+
+# Перенос заказа в историю
+
+@login_required
+@require_POST
+def archive_order(request, order_id):
+
+    order = get_object_or_404(
+        Order,
+        pk=order_id,
+        user=request.user
+    )
+
+    updated = Order.objects.filter(
+        pk=order.pk,
+        status__in=['confirmed', 'completed', 'cancelled'],
+        is_hidden=False,
+        is_archived=False
+    ).update(
+        is_archived=True
+    )
+
+    if updated:
+        messages.success(
+            request,
+            f'Заказ №{order.number} перенесён в историю.'
+        )
+    else:
+        messages.warning(
+            request,
+            'Этот заказ нельзя перенести в историю.'
+        )
+
+    return redirect('users:my_orders')
+
+# Скрытие заказа из истории покупателя
+
+@login_required
+@require_POST
+def hide_order(request, order_id):
+
+    order = get_object_or_404(
+        Order,
+        pk=order_id,
+        user=request.user
+    )
+
+    updated = Order.objects.filter(
+        pk=order.pk,
+        status__in=['completed', 'cancelled'],
+        is_hidden=False
+    ).update(
+        is_hidden=True
+    )
+
+    if updated:
+        messages.success(
+            request,
+            f'Заказ №{order.number} скрыт из истории.'
+        )
+    else:
+        messages.warning(
+            request,
+            'Этот заказ пока нельзя скрыть.'
+        )
+
+    return redirect('/users/my-orders/?tab=history')
+
+# Очистка истории заказов покупателя
+
+@login_required
+@require_POST
+def clear_order_history(request):
+
+    count = Order.objects.filter(
+        user=request.user,
+        status__in=['completed', 'cancelled'],
+        is_hidden=False
+    ).update(
+        is_hidden=True
+    )
+
+    if count:
+        messages.success(
+            request,
+            'История завершённых заказов очищена.'
+        )
+    else:
+        messages.info(
+            request,
+            'Нет завершённых заказов для очистки.'
+        )
+
+    return redirect('/users/my-orders/?tab=history')

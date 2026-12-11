@@ -25,20 +25,36 @@ export async function getAction(url) {
 }
 
 export async function productAction(url, bodyData = null) {
-    // ОБЯЗАТЕЛЬНО добавляем "const response =" перед fetch
     const response = await fetch(url, {
         method: "POST",
         headers: {
             'X-CSRFToken': getCookie('csrftoken')
         },
-        body: bodyData // Не забудьте передать само тело (formData), иначе комментарий уйдет пустым
+        body: bodyData
     });
+
+    const contentType = response.headers.get('content-type') || '';
+
+    if (!contentType.includes('application/json')) {
+        console.error("Request failed", response.status);
+
+        return {
+            success: false,
+            message: 'Ошибка при выполнении запроса.'
+        };
+    }
+
+    const data = await response.json();
 
     if (!response.ok) {
         console.error("Request failed", response.status);
-        return null;
+
+        return {
+            ...data,
+            success: false
+        };
     }
 
-    return await response.json();
+    return data;
 }
 

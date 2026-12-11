@@ -77,17 +77,42 @@
             </div>
         </div>
 
+                <!-- Наличие товара -->
+        <div class="product-stock">
+            {% if product.stock > 5 %}
+                <span class="stock-available">
+                    ✓ В наличии: {{ product.stock }} шт.
+                </span>
+            {% elif product.stock > 0 %}
+                <span class="stock-low">
+                    Осталось: {{ product.stock }} шт.
+                </span>
+            {% else %}
+                <span class="stock-unavailable">
+                    Нет в наличии
+                </span>
+            {% endif %}
+        </div>
+
         <!-- Корзина -->
         {% if user.is_authenticated %}
             <div class="mt-2">
-                <button type="button"
-                        class="btn btn-sm btn-primary w-100 add-to-cart-btn"
-                        data-url="{% url 'eshop:add_to_cart' product.id %}">
-                    <svg class="bi me-1">
-                        <use href="{% static 'images/icons/icons.svg' %}#cart-plus"/>
-                    </svg>
-                    В корзину
-                </button>
+                {% if product.stock > 0 %}
+                    <button type="button"
+                            class="btn btn-sm btn-primary w-100 add-to-cart-btn"
+                            data-url="{% url 'eshop:add_to_cart' product.id %}">
+                        <svg class="bi me-1">
+                            <use href="{% static 'images/icons/icons.svg' %}#cart-plus"/>
+                        </svg>
+                        В корзину
+                    </button>
+                {% else %}
+                    <button type="button"
+                            class="btn btn-sm w-100 product-unavailable-btn"
+                            disabled>
+                        Нет в наличии
+                    </button>
+                {% endif %}
             </div>
         {% endif %}
 

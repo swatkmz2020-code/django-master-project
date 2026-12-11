@@ -34,7 +34,19 @@ class Product(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     text = models.TextField(verbose_name="Описание")
     created_at = models.DateTimeField(auto_now_add=True)
-    price = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0.00"), verbose_name="Цена")
+    price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal("0.00"),
+        verbose_name="Цена"
+    )
+
+    stock = models.PositiveIntegerField(
+        default=0,
+        verbose_name="Количество на складе",
+        help_text="Доступное количество товара для заказа"
+    )
+
     author = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
@@ -246,6 +258,21 @@ class Order(models.Model):
         verbose_name='Сумма заказа'
     )
 
+    stock_deducted = models.BooleanField(
+        default=False,
+        editable=False,
+        verbose_name="Товар списан со склада"
+    )
+    
+    is_archived = models.BooleanField(
+        default=False,
+        verbose_name='Заказ в архиве'
+    )
+
+    is_hidden = models.BooleanField(
+        default=False,
+        verbose_name='Заказ скрыт покупателем'
+    )
     created_at = models.DateTimeField(
         auto_now_add=True,
         verbose_name='Дата оформления'

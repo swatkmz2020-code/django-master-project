@@ -181,3 +181,94 @@ footer .footer-copyright {
     font-weight: 400;
     margin-top: 8px;
 }
+
+/* ========================================
+   УВЕДОМЛЕНИЯ КОРЗИНЫ — BLACK & GOLD
+======================================== */
+
+.cart-notification {
+    position: fixed;
+    inset: 0;
+    width: min(440px, calc(100% - 32px));
+    margin: auto;
+    padding: 30px;
+    background: linear-gradient(
+        145deg,
+        #0d0d0d,
+        #19150d,
+        #2b210e
+    );
+    border: 1px solid #c99a32;
+    border-radius: 16px;
+    color: #f5f1e8;
+    text-align: center;
+    box-shadow: 0 10px 50px rgba(0, 0, 0, 0.5);
+}
+
+.cart-notification::backdrop {
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(3px);
+}
+
+.cart-notification-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 20px;
+    border: 2px solid #ffd166;
+    border-radius: 50%;
+    color: #ffd166;
+    font-size: 38px;
+    font-weight: 700;
+}
+
+.cart-notification-title {
+    margin-bottom: 15px;
+    color: #ffd166;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.cart-notification-message {
+    margin-bottom: 25px;
+    color: #f5f1e8;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.cart-notification-close {
+    position: absolute;
+    top: 8px;
+    right: 15px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    color: #ffd166;
+    font-size: 30px;
+    cursor: pointer;
+}
+
+.cart-notification-btn {
+    width: 100%;
+    padding: 12px 20px;
+    background: linear-gradient(
+        135deg,
+        #ffe9a0,
+        #ffd166,
+        #e5a623
+    );
+    border: 1px solid #c99a32;
+    border-radius: 8px;
+    color: #141414;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.cart-notification-btn:hover {
+    background: #ffe9a0;
+    box-shadow: 0 0 15px rgba(255, 209, 102, 0.3);
+}

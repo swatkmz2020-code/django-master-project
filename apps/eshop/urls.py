@@ -26,6 +26,13 @@ urlpatterns = [
     path('cart/decrease/<int:product_id>/', views.cart_decrease_view, name='cart_decrease'),
     path('cart/remove/<int:product_id>/', views.cart_remove_view, name='cart_remove'),
     path('cart/checkout/', views.checkout, name='checkout'),
+    # Управление заказами
+    path('orders/<int:order_id>/confirm/', views.confirm_order, name='confirm_order'),
+    path('orders/<int:order_id>/cancel/',views.cancel_order,name='cancel_order'),
+    # Архивация и очистка истории
+    path('orders/<int:order_id>/archive/', views.archive_order, name='archive_order'),
+    path('orders/<int:order_id>/hide/', views.hide_order, name='hide_order'),
+    path('orders/history/clear/', views.clear_order_history, name='clear_order_history'),
 ]
 
 

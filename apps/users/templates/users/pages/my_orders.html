@@ -11,9 +11,58 @@
 {% endblock styles %}
 
 {% block profile_page_content %}
-
     <div class="orders-page">
 
+        <!-- Вкладки заказов -->
+        <div class="orders-tabs">
+
+            <a href="?tab=active"
+                class="orders-tab {% if active_tab == 'active' %}active{% endif %}">
+
+                <svg class="bi me-2" aria-hidden="true">
+                    <use href="{% static 'images/icons/icons.svg' %}#cart"/>
+                </svg>
+
+                Активные заказы
+                <span class="orders-count">{{ active_count }}</span>
+            </a>
+
+            <a href="?tab=history"
+                class="orders-tab {% if active_tab == 'history' %}active{% endif %}">
+
+                <svg class="bi me-2" aria-hidden="true">
+                    <use href="{% static 'images/icons/icons.svg' %}#clock-history"/>
+                </svg>
+
+                История заказов
+                <span class="orders-count">{{ history_count }}</span>
+            </a>
+
+        </div>
+
+        <!-- Очистка истории -->
+        {% if active_tab == 'history' and history_count %}
+            <div class="orders-history-toolbar">
+
+                <form method="POST"
+                    action="{% url 'eshop:clear_order_history' %}"
+                    onsubmit="return confirm('Очистить историю завершённых и отменённых заказов?');">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="btn order-clear-btn">
+                        <svg class="bi me-2" aria-hidden="true">
+                            <use href="{% static 'images/icons/icons.svg' %}#trash"/>
+                        </svg>
+                        Очистить историю
+                    </button>
+
+                </form>
+
+            </div>
+        {% endif %}
+
+        <!-- Список заказов -->
         {% if orders %}
 
             <div class="orders-list">
@@ -22,67 +71,184 @@
 
                     <div class="order-card">
 
-                        <!-- Заголовок заказа -->
-                        <div class="order-header">
+                        <details class="order-details">
 
-                            <h3 class="order-number">
-                                Заказ №{{ order.number }}
-                            </h3>
+                            <summary class="order-summary">
 
-                            <span class="order-status status-{{ order.status }}">
-                                {{ order.get_status_display }}
-                            </span>
+                                <span class="order-main-info">
 
-                        </div>
+                                    <span class="order-number">
+                                        Заказ №{{ order.number }}
+                                    </span>
 
-                        <!-- Дата оформления -->
-                        <div class="order-date">
-                            Дата оформления:
-                            {{ order.created_at|date:"d.m.Y H:i" }}
-                        </div>
+                                    <span class="order-date">
+                                        {{ order.created_at|date:"d.m.Y H:i" }}
+                                    </span>
 
-                        <!-- Состав заказа -->
-                        <div class="order-items">
+                                </span>
 
-                            {% for item in order.items.all %}
+                                <span class="order-summary-info">
 
-                                <div class="order-item">
+                                    <strong class="order-total-price">
+                                        {{ order.total_price }} ₽
+                                    </strong>
 
-                                    <div class="order-item-info">
+                                    <span class="order-status status-{{ order.status }}">
+                                        {{ order.get_status_display }}
+                                    </span>
 
-                                        <div class="order-item-title">
-                                            {{ item.product_title }}
+                                </span>
+
+                                <span class="order-arrow">
+
+                                    <svg class="bi" aria-hidden="true">
+                                        <use href="{% static 'images/icons/icons.svg' %}#chevron-down"/>
+                                    </svg>
+
+                                </span>
+
+                            </summary>
+
+                            <!-- Состав заказа -->
+                            <div class="order-items">
+
+                                {% for item in order.items.all %}
+
+                                    <div class="order-item">
+
+                                        <div class="order-item-info">
+
+                                            <div class="order-item-title">
+                                                {{ item.product_title }}
+                                            </div>
+
+                                            <div class="order-item-quantity">
+                                                {{ item.quantity }} шт. × {{ item.price }} ₽
+                                            </div>
+
                                         </div>
 
-                                        <div class="order-item-quantity">
-                                            {{ item.quantity }} шт.
-                                            × {{ item.price }} ₽
+                                        <div class="order-item-price">
+                                            {{ item.total_price }} ₽
                                         </div>
 
                                     </div>
 
-                                    <div class="order-item-price">
-                                        {{ item.total_price }} ₽
-                                    </div>
+                                {% endfor %}
+
+                            </div>
+
+                            <!-- Итоговая сумма -->
+                            <div class="order-footer">
+
+                                <span class="order-total-label">
+                                    Итого:
+                                </span>
+
+                                <strong class="order-total-price">
+                                    {{ order.total_price }} ₽
+                                </strong>
+
+                            </div>
+
+                        </details>
+
+                        <!-- Подтверждение и отмена -->
+                        {% if active_tab == 'active' and order.status == 'new' %}
+
+                            <div class="order-actions">
+
+                                <form method="POST"
+                                    action="{% url 'eshop:confirm_order' order.id %}">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit" class="btn order-confirm-btn">
+
+                                        <svg class="bi me-2" aria-hidden="true">
+                                            <use href="{% static 'images/icons/icons.svg' %}#check-lg"/>
+                                        </svg>
+
+                                        Подтвердить заказ
+
+                                    </button>
+
+                                </form>
+
+                                <form method="POST"
+                                    action="{% url 'eshop:cancel_order' order.id %}"
+                                    onsubmit="return confirm('Вы действительно хотите отменить заказ?');">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit" class="btn order-cancel-btn">
+
+                                        <svg class="bi me-2" aria-hidden="true">
+                                            <use href="{% static 'images/icons/icons.svg' %}#x-lg"/>
+                                        </svg>
+
+                                        Отменить заказ
+
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        <!-- Перенос в историю -->
+                        {% elif active_tab == 'active' and order.status == 'confirmed' %}
+
+                            <div class="order-actions">
+
+                                <form method="POST"
+                                    action="{% url 'eshop:archive_order' order.id %}">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit" class="btn order-archive-btn">
+
+                                        <svg class="bi me-2" aria-hidden="true">
+                                            <use href="{% static 'images/icons/icons.svg' %}#archive"/>
+                                        </svg>
+
+                                        Перенести в историю
+
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        <!-- Скрытие завершённых заказов -->
+                        {% elif active_tab == 'history' %}
+
+                            {% if order.status == 'completed' or order.status == 'cancelled' %}
+
+                                <div class="order-actions">
+
+                                    <form method="POST"
+                                        action="{% url 'eshop:hide_order' order.id %}"
+                                        onsubmit="return confirm('Скрыть этот заказ из истории?');">
+
+                                        {% csrf_token %}
+
+                                        <button type="submit" class="btn order-hide-btn">
+
+                                            <svg class="bi me-2" aria-hidden="true">
+                                                <use href="{% static 'images/icons/icons.svg' %}#trash"/>
+                                            </svg>
+
+                                            Скрыть заказ
+
+                                        </button>
+
+                                    </form>
 
                                 </div>
 
-                            {% endfor %}
+                            {% endif %}
 
-                        </div>
-
-                        <!-- Итоговая стоимость -->
-                        <div class="order-footer">
-
-                            <span class="order-total-label">
-                                Итого:
-                            </span>
-
-                            <strong class="order-total-price">
-                                {{ order.total_price }} ₽
-                            </strong>
-
-                        </div>
+                        {% endif %}
 
                     </div>
 
@@ -90,35 +256,81 @@
 
             </div>
 
+            <!-- Пагинация -->
             {% if is_paginated %}
 
                 <div class="orders-pagination">
-                    {% include "eshop/includes/pagination.html" %}
+
+                    <nav aria-label="Страницы заказов">
+
+                        <ul class="pagination">
+
+                            {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link"
+                                        href="?tab={{ active_tab }}&amp;page={{ page_obj.previous_page_number }}">
+                                        Назад
+                                    </a>
+                                </li>
+                            {% endif %}
+
+                            <li class="page-item active">
+                                <span class="page-link">
+                                    {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+                                </span>
+                            </li>
+
+                            {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link"
+                                        href="?tab={{ active_tab }}&amp;page={{ page_obj.next_page_number }}">
+                                        Далее
+                                    </a>
+                                </li>
+                            {% endif %}
+
+                        </ul>
+
+                    </nav>
+
                 </div>
 
             {% endif %}
 
         {% else %}
 
-            <!-- Если заказов пока нет -->
+            <!-- Пустой список заказов -->
             <div class="orders-empty">
 
                 <svg class="bi orders-empty-icon" aria-hidden="true">
                     <use href="{% static 'images/icons/icons.svg' %}#cart"/>
                 </svg>
 
-                <h3>У вас пока нет заказов</h3>
+                {% if active_tab == 'history' %}
 
-                <p>
-                    Выберите любимые продукты и оформите
-                    свой первый заказ.
-                </p>
+                    <h3>История заказов пока пуста</h3>
 
-                <a
-                    href="{% url 'eshop:product_list' %}"
-                    class="btn orders-catalog-btn">
-                    Перейти в каталог
-                </a>
+                    <p>
+                        Здесь будут отображаться архивные,
+                        выполненные и отменённые заказы.
+                    </p>
+
+                {% else %}
+
+                    <h3>У вас нет активных заказов</h3>
+
+                    <p>
+                        Выберите любимые продукты и оформите заказ.
+                    </p>
+
+                    <a href="{% url 'eshop:product_list' %}"
+                        class="btn orders-catalog-btn">
+
+                        Перейти в каталог
+
+                    </a>
+
+                {% endif %}
 
             </div>
 

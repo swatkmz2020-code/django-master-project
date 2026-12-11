@@ -273,3 +273,43 @@
     max-width: calc((250px * 5) + (20px * 4));
     margin: 0 auto;
 }
+
+/* ========================================
+   НАЛИЧИЕ ТОВАРА — BLACK & GOLD
+======================================== */
+
+.product-stock {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 20px;
+    margin-top: 5px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+/* Товар в наличии */
+.stock-available {
+    color: #ffd166;
+}
+
+/* Небольшой остаток */
+.stock-low {
+    color: #e5a623;
+}
+
+/* Товар отсутствует */
+.stock-unavailable {
+    color: #b8ad98;
+}
+
+/* Недоступная кнопка покупки */
+.product-container .product-unavailable-btn,
+.product-container .product-unavailable-btn:disabled {
+    background: #39342b;
+    border: 1px solid #65502c;
+    color: #b8ad98;
+    font-weight: 600;
+    opacity: 1;
+    cursor: not-allowed;
+}

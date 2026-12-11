@@ -1,5 +1,6 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
 from eshop.models import Order
+from django.db.models import Q
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
@@ -94,19 +95,68 @@ class SettingsView(LoginRequiredMixin, UpdateView):
 
 
 class MyOrdersView(LoginRequiredMixin, ListView):
-    """История заказов покупателя."""
+    """Активные заказы и история покупок."""
 
     template_name = 'users/pages/my_orders.html'
     context_object_name = 'orders'
     paginate_by = 10
 
-    def get_queryset(self):
-        return (
-            Order.objects
-            .filter(user=self.request.user)
-            .prefetch_related('items')
-            .order_by('-created_at')
+    def get_active_orders(self):
+
+        return Order.objects.filter(
+            user=self.request.user,
+            is_archived=False,
+            is_hidden=False,
+            status__in=[
+                'new',
+                'confirmed',
+                'processing',
+                'ready'
+            ]
         )
+
+    def get_history_orders(self):
+
+        return Order.objects.filter(
+            user=self.request.user,
+            is_hidden=False
+        ).filter(
+            Q(is_archived=True)
+            | Q(status__in=['completed', 'cancelled'])
+        )
+
+    def get_queryset(self):
+
+        tab = self.request.GET.get('tab', 'active')
+
+        if tab == 'history':
+            queryset = self.get_history_orders()
+        else:
+            queryset = self.get_active_orders()
+
+        return queryset.prefetch_related(
+            'items'
+        ).order_by('-created_at')
+
+    def get_context_data(self, **kwargs):
+
+        context = super().get_context_data(**kwargs)
+
+        tab = self.request.GET.get('tab', 'active')
+
+        context['active_tab'] = (
+            'history' if tab == 'history' else 'active'
+        )
+
+        context['active_count'] = (
+            self.get_active_orders().count()
+        )
+
+        context['history_count'] = (
+            self.get_history_orders().count()
+        )
+
+        return context
 
 
 

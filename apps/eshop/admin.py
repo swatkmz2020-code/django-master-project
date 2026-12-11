@@ -9,12 +9,22 @@ class ProductAdmin(admin.ModelAdmin):
         'title',
         'category',
         'price',
+        'stock',
+        'availability',
         'status',
         'author',
         'created_at',
     )
 
-    list_filter = ('status', 'category', 'country')
+    list_filter = (
+        'status',
+        'category',
+        'country',
+        'stock',
+    )
+
+    list_editable = ('stock',)
+
     search_fields = ('title', 'text')
     filter_horizontal = ('tags',)
 
@@ -26,8 +36,16 @@ class ProductAdmin(admin.ModelAdmin):
         'image',
         'text',
         'price',
+        'stock',
         'status',
     )
+
+    @admin.display(
+        description='В наличии',
+        boolean=True
+    )
+    def availability(self, obj):
+        return obj.stock > 0
 
     def has_module_permission(self, request):
         return request.user.is_superuser
