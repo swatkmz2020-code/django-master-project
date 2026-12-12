@@ -1,0 +1,443 @@
+/* =========================================
+   Форма добавления и редактирования товара
+   Gastronom
+========================================= */
+
+.product-form-card {
+    max-width: 900px;
+    margin: 20px auto 40px;
+    padding: 35px;
+    background: linear-gradient(
+        135deg, #111111, #28200f
+    );
+    border: 1px solid #d4a63c;
+    border-radius: 18px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.18);
+    color: #ffffff;
+}
+
+/* Заголовок */
+
+.product-form-title {
+    color: #ffcf60;
+    font-size: 30px;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.product-form-subtitle {
+    color: #c8b994;
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+/* Поля формы */
+
+.product-form-field {
+    margin-bottom: 22px;
+}
+
+.product-form-field label {
+    display: block;
+    color: #ffcf60;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.product-form-field input:not([type="checkbox"]):not([type="radio"]),
+.product-form-field select,
+.product-form-field textarea {
+    display: block;
+    width: 100%;
+    padding: 12px 15px;
+    background: #25221c;
+    border: 1px solid #80652e;
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 15px;
+    box-sizing: border-box;
+    transition: all 0.2s ease;
+}
+
+.product-form-field input:focus,
+.product-form-field select:focus,
+.product-form-field textarea:focus {
+    background: #30291c;
+    border-color: #ffcf60;
+    color: #ffffff;
+    outline: none;
+    box-shadow: 0 0 8px rgba(255, 207, 96, 0.2);
+}
+
+.product-form-field textarea {
+    min-height: 150px;
+    resize: vertical;
+}
+
+.product-form-field select option {
+    background: #25221c;
+    color: #ffffff;
+}
+
+.product-form-field input::placeholder,
+.product-form-field textarea::placeholder {
+    color: #a69b83;
+}
+
+/* Загрузка изображения */
+
+.product-form-field input[type="file"] {
+    cursor: pointer;
+}
+
+.product-form-field input[type="file"]::file-selector-button {
+    background: #e5b444;
+    color: #17120a;
+    border: none;
+    border-radius: 5px;
+    padding: 8px 12px;
+    margin-right: 12px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+/* Текущее изображение */
+
+.product-current-image {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.product-current-image p {
+    color: #ffcf60;
+    font-weight: 600;
+}
+
+.product-current-image img {
+    width: 220px;
+    max-width: 100%;
+    height: 220px;
+    object-fit: contain;
+    background: #ffffff;
+    border: 1px solid #d4a63c;
+    border-radius: 12px;
+    padding: 10px;
+}
+
+/* Подсказки и ошибки */
+
+.product-form-help {
+    color: #b9aa88;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+.product-form-errors,
+.product-form-card .errorlist {
+    color: #ff8585;
+    font-size: 14px;
+    margin-top: 6px;
+}
+
+/* Кнопки */
+
+.product-form-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 30px;
+    padding-top: 25px;
+    border-top: 1px solid #66502b;
+}
+
+.product-form-submit,
+.product-form-cancel,
+.product-form-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 25px;
+    border: 1px solid #d4a63c;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none !important;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.product-form-submit {
+    background: linear-gradient(
+        135deg, #ffe49a, #e5a91f
+    );
+    color: #17120a;
+}
+
+.product-form-submit:hover {
+    background: #ffcf60;
+    box-shadow: 0 0 15px rgba(229, 169, 31, 0.3);
+}
+
+.product-form-cancel {
+    background: transparent;
+    color: #ffcf60;
+}
+
+.product-form-cancel:hover {
+    background: #e5a91f;
+    color: #17120a;
+}
+
+.product-form-back {
+    color: #91630b;
+    background: transparent;
+}
+
+.product-form-back:hover {
+    background: #ffcf60;
+    color: #17120a;
+}
+
+/* Адаптация для телефона */
+
+@media (max-width: 576px) {
+    .product-form-card {
+        padding: 20px 15px;
+    }
+
+    .product-form-title {
+        font-size: 24px;
+    }
+
+    .product-form-submit,
+    .product-form-cancel {
+        width: 100%;
+    }
+}
+
+/* Золотая кнопка выбора изображения */
+
+.product-form-card input[type="file"]::file-selector-button {
+    background: linear-gradient(
+        135deg, #ffe49a, #e5a91f
+    ) !important;
+
+    color: #17120a !important;
+    border: 1px solid #d4a63c !important;
+    border-radius: 6px;
+    padding: 9px 16px;
+    font-weight: 600;
+    margin-right: 12px;
+    cursor: pointer;
+}
+
+.product-form-card input[type="file"]:hover::file-selector-button {
+    background: #ffcf60 !important;
+    color: #17120a !important;
+}
+
+/* =========================================
+   Выпадающие списки Tom Select
+========================================= */
+
+.product-form-card .ts-wrapper {
+    width: 100%;
+}
+
+.product-form-card .ts-control {
+    min-height: 48px;
+    padding: 12px 38px 12px 15px;
+    background: #25221c !important;
+    border: 1px solid #80652e !important;
+    border-radius: 8px;
+    color: #ffffff !important;
+    box-shadow: none;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+/* Поле поиска */
+
+.product-form-card .ts-control input {
+    width: auto !important;
+    min-width: 40px;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+    font-size: 15px;
+}
+
+.product-form-card .ts-control input::placeholder {
+    color: #a69b83;
+}
+
+/* Активное поле */
+
+.product-form-card .ts-wrapper.focus .ts-control {
+    border-color: #ffcf60 !important;
+    box-shadow: 0 0 8px rgba(255, 207, 96, 0.2);
+}
+
+/* Стрелка выпадающего списка */
+
+.product-form-card .ts-wrapper::after {
+    content: "";
+    position: absolute;
+    right: 18px;
+    top: 22px;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid #ffcf60;
+    border-bottom: 2px solid #ffcf60;
+    transform: rotate(45deg);
+    pointer-events: none;
+    transition: transform 0.2s ease;
+}
+
+.product-form-card .ts-wrapper.dropdown-active::after {
+    transform: rotate(225deg);
+}
+
+/* Раскрывающийся список */
+
+.product-form-card .ts-dropdown {
+    margin-top: 5px;
+    background: #25221c;
+    border: 1px solid #d4a63c;
+    border-radius: 8px;
+    color: #ffffff;
+    overflow: hidden;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    z-index: 1000;
+}
+
+.product-form-card .ts-dropdown-content {
+    max-height: 280px;
+    padding: 5px;
+    scrollbar-width: thin;
+    scrollbar-color: #d4a63c #25221c;
+}
+
+/* Элементы списка */
+
+.product-form-card .ts-dropdown .option {
+    padding: 10px 14px;
+    border-radius: 5px;
+    color: #ffffff;
+    cursor: pointer;
+}
+
+/* Золотое выделение вместо синего */
+
+.product-form-card .ts-dropdown .option.active,
+.product-form-card .ts-dropdown .option.selected,
+.product-form-card .ts-dropdown .option:hover {
+    background: linear-gradient(
+        135deg, #ffe49a, #e5a91f
+    );
+    color: #17120a;
+}
+
+/* Выбранные теги */
+
+.product-form-card .ts-wrapper.multi .ts-control > .item {
+    background: linear-gradient(
+        135deg, #ffe49a, #e5a91f
+    );
+    color: #17120a;
+    border: 1px solid #d4a63c;
+    border-radius: 6px;
+    padding: 5px 9px;
+    font-weight: 600;
+    margin: 2px 5px 2px 0;
+}
+
+.product-form-card .ts-wrapper.multi .ts-control > .item.active {
+    background: #ffcf60;
+    color: #17120a;
+}
+
+/* Крестик удаления тега */
+
+.product-form-card .ts-wrapper.plugin-remove_button .item .remove {
+    color: #17120a;
+    border-left: 1px solid rgba(0, 0, 0, 0.2);
+    margin-left: 8px;
+    padding: 0 5px;
+    text-decoration: none;
+}
+
+.product-form-card .ts-wrapper.plugin-remove_button .item .remove:hover {
+    background: rgba(0, 0, 0, 0.12);
+}
+
+/* Сообщение при отсутствии результатов */
+
+.product-form-card .ts-dropdown .no-results {
+    padding: 12px;
+    color: #b9aa88;
+}
+
+/* =========================================
+   Предварительный расчёт стоимости
+========================================= */
+
+.product-price-preview {
+    margin: 0 0 25px;
+    padding: 20px;
+    background: linear-gradient(
+        135deg, #17140e, #302510
+    );
+    border: 1px solid #80652e;
+    border-radius: 12px;
+}
+
+.product-price-preview-title {
+    color: #ffcf60;
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.product-price-preview-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.preview-old-price {
+    color: #b9aa88;
+    font-size: 18px;
+    text-decoration: line-through;
+}
+
+.preview-discount {
+    background: linear-gradient(
+        135deg, #ffe49a, #e5a91f
+    );
+    color: #17120a;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-weight: 700;
+}
+
+.preview-final-price {
+    color: #ffcf60;
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.preview-saving {
+    color: #b9aa88;
+    font-size: 14px;
+    margin-top: 6px;
+}
+
+.preview-saving.price-error {
+    color: #ff8585;
+}

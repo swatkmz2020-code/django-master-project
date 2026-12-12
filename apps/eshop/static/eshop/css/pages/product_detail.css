@@ -642,3 +642,64 @@
     font-size: 32px;
     font-weight: 700;
 }
+
+/* =========================================
+   Управление товаром — суперпользователь
+========================================= */
+
+.product-admin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.product-admin-actions .product-edit-btn,
+.product-admin-actions .product-delete-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border: 1px solid #d4a63c;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none !important;
+    transition: all 0.25s ease;
+}
+
+/* Редактирование */
+
+.product-admin-actions .product-edit-btn {
+    background: linear-gradient(
+        135deg, #ffe49a, #e5a91f
+    );
+    color: #17120a;
+}
+
+.product-admin-actions .product-edit-btn:hover {
+    background: #ffd66b;
+    color: #17120a;
+    box-shadow: 0 0 12px rgba(229, 169, 31, 0.3);
+}
+
+/* Удаление */
+
+.product-admin-actions .product-delete-btn {
+    background: transparent;
+    color: #ffcf60;
+}
+
+.product-admin-actions .product-delete-btn:hover {
+    background: #e5a91f;
+    color: #17120a;
+}
+
+/* Иконки */
+
+.product-admin-actions .bi {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}

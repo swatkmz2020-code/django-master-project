@@ -58,7 +58,7 @@
                         {{ product.title }}
                     </h1>
 
-                    {% if request.user == product.author %}
+                    {% if request.user.is_superuser %}
                         <p>Статус: {{ product.get_status_display }}</p>
                     {% endif %}
 
@@ -119,7 +119,7 @@
                         <!-- Лайк -->
                         <button type="button"
                                 id="likeBtn"
-                                class="btn {% if is_liked %}btn-primary{% else %}btn-outline-primary{% endif %} {% if request.user == product.author %}disabled{% endif %} js-reaction-btn"
+                                class="btn {% if is_liked %}btn-primary{% else %}btn-outline-primary{% endif %} js-reaction-btn"
                                 data-url="{% url 'eshop:product_like' product.id %}">
 
                             <span class="js-icon-fill {% if not is_liked %}d-none{% endif %}">
@@ -141,7 +141,7 @@
                         <!-- Дизлайк -->
                         <button type="button"
                                 id="dislikeBtn"
-                                class="btn {% if is_disliked %}btn-danger{% else %}btn-outline-danger{% endif %} {% if request.user == product.author %}disabled{% endif %} js-reaction-btn"
+                                class="btn {% if is_disliked %}btn-danger{% else %}btn-outline-danger{% endif %} js-reaction-btn"
                                 data-url="{% url 'eshop:product_dislike' product.id %}">
 
                             <span class="js-icon-fill {% if not is_disliked %}d-none{% endif %}">
@@ -161,7 +161,7 @@
                         </button>
 
                         <!-- Корзина -->
-                        {% if user.is_authenticated and user != product.author %}
+                        {% if user.is_authenticated and product.stock > 0 %}
                             <button type="button"
                                     class="btn btn-primary add-to-cart-btn"
                                     data-url="{% url 'eshop:add_to_cart' product.id %}">
@@ -178,16 +178,26 @@
                     </div>
 
                     <!-- Управление товаром -->
-                    {% if request.user == product.author and product.author %}
-                        <div class="d-flex gap-2 mt-3">
+                    {% if request.user.is_superuser %}
+                        <div class="product-admin-actions">
 
                             <a href="{% url 'eshop:product_edit' product_slug=product.slug %}"
-                                class="btn btn-outline-primary">
+                            class="product-edit-btn">
+
+                                <svg class="bi" aria-hidden="true">
+                                    <use href="{% static 'images/icons/icons.svg' %}#pencil-square"/>
+                                </svg>
+
                                 Редактировать
                             </a>
 
                             <a href="{% url 'eshop:product_remove' product_slug=product.slug %}"
-                                class="btn btn-outline-danger">
+                            class="product-delete-btn">
+
+                                <svg class="bi" aria-hidden="true">
+                                    <use href="{% static 'images/icons/icons.svg' %}#trash"/>
+                                </svg>
+
                                 Удалить
                             </a>
 

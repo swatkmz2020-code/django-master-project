@@ -1,71 +1,217 @@
 from django import forms
 from django.utils import timezone
-from .models import Order
-from eshop.models import Product
+from .models import Order, Product, Tag
+
+
+class TagChoiceField(forms.ModelMultipleChoiceField):
+    def label_from_instance(self, obj):
+        return obj.name
 
 
 class ProductForm(forms.ModelForm):
-    tags_input = forms.CharField(
+    tags = TagChoiceField(
+        queryset=Tag.objects.all().order_by('name'),
         required=False,
-        widget=forms.TextInput(attrs={
-            'class': 'form-control',
-            'placeholder': 'Введите теги через запятую'
+        label='Теги товара',
+        widget=forms.SelectMultiple(attrs={
+            'class': 'form-select gastronom-select',
+            'data-placeholder': 'Выберите теги товара'
         }),
-        label="Теги",
-        help_text="можно указать несколько тегов",
+        help_text='Можно выбрать несколько тегов.'
     )
 
     class Meta:
         model = Product
-        fields = ['title', 'category', 'text', 'price', 'image']
-        
+
+        fields = [
+            'title',
+            'category',
+            'country',
+            'text',
+            'price',
+            'sale_price',
+            'stock',
+            'status',
+            'image',
+            'tags',
+        ]
+
         widgets = {
             'title': forms.TextInput(attrs={
-                'placeholder': "Максимальная длина 200 символов"
+                'class': 'form-control',
+                'placeholder': 'Введите название товара'
             }),
+
+            'category': forms.Select(attrs={
+                'class': 'form-select'
+            }),
+
+            'country': forms.Select(
+                choices=[
+                    ('', '— Выберите страну —'),
+                    ('Россия', 'Россия'),
+                    ('Беларусь', 'Беларусь'),
+                    ('Казахстан', 'Казахстан'),
+                    ('Армения', 'Армения'),
+                    ('Азербайджан', 'Азербайджан'),
+                    ('Узбекистан', 'Узбекистан'),
+                    ('Китай', 'Китай'),
+                    ('Индия', 'Индия'),
+                    ('Турция', 'Турция'),
+                    ('Иран', 'Иран'),
+                    ('Египет', 'Египет'),
+                    ('Сербия', 'Сербия'),
+                    ('Германия', 'Германия'),
+                    ('Франция', 'Франция'),
+                    ('Италия', 'Италия'),
+                    ('Испания', 'Испания'),
+                    ('Греция', 'Греция'),
+                    ('Бразилия', 'Бразилия'),
+                    ('Аргентина', 'Аргентина'),
+                    ('Эквадор', 'Эквадор'),
+                    ('Вьетнам', 'Вьетнам'),
+                    ('Таиланд', 'Таиланд'),
+                    ('Индонезия', 'Индонезия'),
+                    ('ЮАР', 'ЮАР'),
+                ],
+                attrs={'class': 'form-select'}
+            ),
+
             'text': forms.Textarea(attrs={
-                'rows': 3,
-                'cols': 20
+                'class': 'form-control',
+                'rows': 5,
+                'placeholder': 'Введите описание товара'
             }),
+
             'price': forms.NumberInput(attrs={
+                'class': 'form-control',
                 'placeholder': '0.00',
-                'step': '0.01'
+                'step': '0.01',
+                'min': '0'
             }),
-            'category': forms.Select(attrs={'class': 'form-control'}),
-            'image': forms.FileInput(attrs={'class': 'form-control'})
+
+            'sale_price': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Введите акционную цену',
+                'step': '0.01',
+                'min': '0.01'
+            }),
+
+            'stock': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'min': '0',
+                'placeholder': 'Количество товара'
+            }),
+
+            'status': forms.Select(attrs={
+                'class': 'form-select'
+            }),
+
+            'image': forms.FileInput(attrs={
+                'class': 'form-control',
+                'accept': 'image/*'
+            }),
         }
 
-        # ПЕРЕНЕСЕНО ВНУТРЬ CLASS META (иначе Django их не увидит)
         labels = {
-            'title': 'Название товара:',
-            'text': 'Описание товара:',
-            'category': 'Категория:',
-            'price': 'Цена',
-            'image': 'Картинка товара'
+            'title': 'Название товара',
+            'category': 'Категория',
+            'country': 'Страна происхождения',
+            'text': 'Описание товара',
+            'price': 'Обычная цена, ₽',
+            'sale_price': 'Акционная цена, ₽',
+            'stock': 'Количество на складе',
+            'status': 'Статус товара',
+            'image': 'Изображение товара',
         }
 
         help_texts = {
-            'category': "- можно выбрать только одну категорию",
+            'category': 'Выберите категорию товара.',
+            'sale_price': (
+                'Оставьте пустым, если товар '
+                'не участвует в акции.'
+            ),
+            'stock': 'Укажите доступное количество товара.',
+            'image': (
+                'При редактировании можно оставить '
+                'текущее изображение.'
+            ),
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['category'].empty_label = "- Категория -" # type: ignore
+
+        category_field = self.fields['category']
+
+        if isinstance(category_field, forms.ModelChoiceField):
+            category_field.empty_label = (
+                '— Выберите категорию —'
+            )
+
+        # Страна происхождения
+        country_widget = self.fields['country'].widget
+        current_country = self.instance.country
+
+        if isinstance(country_widget, forms.Select):
+            choices = list(country_widget.choices)
+
+            if current_country and current_country not in dict(choices):
+                choices.append(
+                    (current_country, current_country)
+                )
+
+            country_widget.choices = choices
 
     def clean_title(self):
         title = self.cleaned_data['title'].strip()
+
         if len(title) < 10:
-            raise forms.ValidationError("Название не должно быть короче 10 символов.")
+            raise forms.ValidationError(
+                'Название не должно быть короче 10 символов.'
+            )
+
         return title
 
-    def clean_tags_input(self):
-        tags_data = self.cleaned_data.get('tags_input') or ''
-        tag_names = [
-            tag_name.strip().lower()
-            for tag_name in tags_data.split(',')
-            if tag_name.strip()
-        ]
-        return tag_names
+    def clean_price(self):
+        price = self.cleaned_data['price']
+
+        if price < 0:
+            raise forms.ValidationError(
+                'Цена не может быть отрицательной.'
+            )
+
+        return price
+
+    def clean_stock(self):
+        stock = self.cleaned_data['stock']
+
+        if stock is not None and stock < 0:
+            raise forms.ValidationError(
+                'Количество товара не может быть отрицательным.'
+            )
+
+        return stock
+
+    def clean(self):
+        cleaned_data = super().clean()
+
+        price = cleaned_data.get('price')
+        sale_price = cleaned_data.get('sale_price')
+
+        if sale_price is not None:
+            if sale_price <= 0:
+                self.add_error(
+                    'sale_price',
+                    'Акционная цена должна быть больше нуля.'
+                )
+
+            elif price is not None and sale_price >= price:
+                self.add_error(
+                    'sale_price',
+                    'Акционная цена должна быть ниже обычной цены.'
+                )
+
+        return cleaned_data
 
 
 class CheckoutForm(forms.ModelForm):

@@ -399,33 +399,40 @@ class ProductDetailView(DetailView):
 
 
 class ProductAddView(LoginRequiredMixin, CreateView):
-
-    def dispatch(self, request, *args, **kwargs):
-        return HttpResponseForbidden(
-            "Добавление товаров доступно только через админку."
-        )
-    
+    model = Product
     form_class = ProductForm
+    template_name = 'eshop/pages/product_form.html'
+
     extra_context = {
         "title": "Добавить товар",
-        "h1": "Новый товар",
-        "submit_button_text": "Добавить"
+        "h1": "Добавление товара",
+        "submit_button_text": "Добавить товар"
     }
-    template_name = 'eshop/pages/product_form.html'
+
+    def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_superuser:
+            return HttpResponseForbidden(
+                "Добавление товаров доступно только суперпользователю."
+            )
+
+        return super().dispatch(request, *args, **kwargs)
 
     def form_valid(self, form):
         product = form.save(commit=False)
         product.author = self.request.user
         product.save()
-                
-        tag_names = form.cleaned_data.get('tags_input') or []
-                
-        for tag_name in tag_names:
-            tag, _ = Tag.objects.get_or_create(name=tag_name)
-            product.tags.add(tag)
 
-        messages.success(self.request, 'Товар успешно добавлен!')       
-        return redirect('eshop:product_detail', product_slug=product.slug)
+        form.save_m2m()
+
+        messages.success(
+            self.request,
+            'Товар успешно добавлен!'
+        )
+
+        return redirect(
+            'eshop:product_detail',
+            product_slug=product.slug
+        )
 
 
 class ProductEditView(LoginRequiredMixin, UpdateView):
@@ -434,40 +441,32 @@ class ProductEditView(LoginRequiredMixin, UpdateView):
     form_class = ProductForm
     template_name = 'eshop/pages/product_form.html'
 
-    def dispatch(self, request, *args, **kwargs):
-        return HttpResponseForbidden(
-            "Редактирование товаров доступно только через админку."
-        )
+    extra_context = {
+        "title": "Редактировать товар",
+        "h1": "Редактирование товара",
+        "submit_button_text": "Сохранить изменения"
+    }
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        
-        context['title'] = "Редактировать товар"
-        context['h1'] = "Редактирование"
-        context['submit_button_text'] = "Сохранить"
-        
-        context['form'].fields['tags_input'].initial = ", ".join(tag.name for tag in self.object.tags.all())  # type: ignore
-        
-        return context
+    def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_superuser:
+            return HttpResponseForbidden(
+                "Редактирование товаров доступно только суперпользователю."
+            )
+
+        return super().dispatch(request, *args, **kwargs)
 
     def form_valid(self, form):
         product = form.save()
-        product.tags.clear()
-        
-        raw_tags = form.cleaned_data.get('tags_input') or ''
-        
-        if isinstance(raw_tags, str):
-            tag_names = [t.strip() for t in raw_tags.split(',') if t.strip()]
-        else:
-            tag_names = raw_tags
-            
-        for tag_name in tag_names:
-            name = tag_name.name if hasattr(tag_name, 'name') else str(tag_name).strip()  # type: ignore
-            if name:
-                tag, _ = Tag.objects.get_or_create(name=name)
-                product.tags.add(tag)
-            
-        return redirect('eshop:product_detail', product_slug=product.slug)
+
+        messages.success(
+            self.request,
+            'Изменения успешно сохранены!'
+        )
+
+        return redirect(
+            'eshop:product_detail',
+            product_slug=product.slug
+        )
 
 
 class ProductRemoveView(LoginRequiredMixin, DeleteView):
@@ -489,9 +488,6 @@ def product_like(request, pk):
 
     product = get_object_or_404(Product, pk=pk)
     user = request.user
-
-    if product.author == user:
-        return JsonResponse({'error': 'Forbidden'}, status=403)
 
     if product.liked_by_users.filter(pk=user.pk).exists():
         product.liked_by_users.remove(user)
@@ -516,9 +512,6 @@ def product_dislike(request, pk):
 
     product = get_object_or_404(Product, pk=pk)
     user = request.user
-
-    if product.author == user:
-        return JsonResponse({'error': 'Forbidden'}, status=403)
 
     if product.disliked_by_users.filter(pk=user.pk).exists():
         product.disliked_by_users.remove(user)
